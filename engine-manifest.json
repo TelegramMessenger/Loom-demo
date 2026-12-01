@@ -61,7 +61,7 @@
       "id": "storage",
       "path": "engine/storage/storage.loom",
       "section": "Basics",
-      "summary": "import store: a counter and notes kept in the document's own namespace, followed with store.watch",
+      "summary": "Watch the counter and notes in the document's store, and read their current values before writing changes",
       "title": "Storage"
     },
     {

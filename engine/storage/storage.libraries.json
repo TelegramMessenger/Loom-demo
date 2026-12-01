@@ -1,0 +1,12 @@
+{
+  "name": "store",
+  "summary": "Offline store for demo tests",
+  "functions": [
+    {"name": "store.watch", "parameters": ["key", "fallback"], "optional": 0, "kind": "source", "access": "user", "summary": "Watch a key."},
+    {"name": "store.get", "parameters": ["key"], "optional": 0, "kind": "pure", "access": "user", "summary": "Read the current value."},
+    {"name": "store.set", "parameters": ["key", "value"], "optional": 0, "kind": "action", "access": "user", "summary": "Write a value."},
+    {"name": "store.remove", "parameters": ["key"], "optional": 0, "kind": "action", "access": "user", "summary": "Remove a key."},
+    {"name": "store.clear", "parameters": [], "optional": 0, "kind": "action", "access": "user", "summary": "Clear the store."},
+    {"name": "store.usage", "parameters": [], "optional": 0, "kind": "pure", "access": "user", "summary": "Read storage usage."}
+  ]
+}

@@ -9,6 +9,11 @@ state error = ""
 
 func nextId(list) = count(list) == 0 ? 1 : list[count(list) - 1].id + 1
 
+on changeCount(delta) {
+    let current = store.get("count") ?? 0
+    store.set("count", current + delta)
+}
+
 on add() {
     let current = store.get("notes") ?? []
     if trim(draft) != "" { store.set("notes", current + [["id": nextId(current), "text": trim(draft)]]) }
@@ -25,9 +30,9 @@ ScrollView {
         VStack(spacing: 10, alignment: .leading) {
             Text("Counter").font(.headline)
             HStack(spacing: 10) {
-                Button("−") { store.set("count", counter - 1) }.id("store.minus")
+                Button("−") { emit("changeCount", -1) }.id("store.minus")
                 Text("\(counter)").font(.title).monospaced("digits").frame(width: 60).textAlign(.center).id("store.count")
-                Button("+") { store.set("count", counter + 1) }.id("store.plus")
+                Button("+") { emit("changeCount", 1) }.id("store.plus")
                 Spacer()
                 Button("Reset") { store.remove("count") }.id("store.reset")
             }
@@ -38,7 +43,10 @@ ScrollView {
                 HStack(spacing: 10) {
                     Text(n.text)
                     Spacer()
-                    Text("✕").color(.secondary).onTap { store.set("notes", filter(notes, x => x.id != n.id)) }.id("store.remove.\(n.id)")
+                    Text("✕").color(.secondary).onTap {
+                        let current = store.get("notes") ?? []
+                        store.set("notes", filter(current, x => x.id != n.id))
+                    }.id("store.remove.\(n.id)")
                 }.transition(.fade)
             }
             HStack(spacing: 8) {
