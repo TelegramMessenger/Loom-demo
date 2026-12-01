@@ -145,7 +145,7 @@
       "id": "telegram-contacts-bots",
       "path": "telegram/Pages/telegram.contacts-bots.loom",
       "section": "Telegram",
-      "summary": "Live contact presence, close friends, top peers, bot commands, inline bots, and mini apps",
+      "summary": "Filter the loaded contact directory by name or username, with live presence, bot commands, inline bots, and mini apps",
       "title": "Contacts, Presence & Bots"
     },
     {
