@@ -1,0 +1,15 @@
+test "an unreachable click stops the old route and a valid click starts a new one" {
+    handle("tap3d", args: ["", 2, 0, 2])
+    expect(info == "2 corners")
+    expectCall("g3d.navigate", args: ["hero", 2, 0, 2, 4])
+    expectCall("g3d.walk", count: 0)
+
+    handle("tap3d", args: ["", -6, 0, -8])
+    expect(info == "not reachable" && count(route) == 0)
+    expectCall("g3d.navigate", count: 1)
+    expectCall("g3d.walk", args: ["hero", 0, 0])
+
+    handle("tap3d", args: ["", 1, 0, 0])
+    expect(info == "2 corners")
+    expectCall("g3d.navigate", args: ["hero", 1, 0, 0, 4])
+}
