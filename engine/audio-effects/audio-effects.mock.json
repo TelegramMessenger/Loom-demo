@@ -1,0 +1,6 @@
+{
+  "libraries": {
+    "audio.play": {},
+    "audio.stopAll": {}
+  }
+}

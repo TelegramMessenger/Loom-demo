@@ -8,6 +8,7 @@ state pitch = 1.0
 state voices = 0
 state last = "–"
 state hits = 0
+state pendingSteps = []
 state sounds = ["blip", "coin", "jump", "hit", "laser", "explosion", "powerup", "step"]
 
 on start { audio.preload(["builtin:coin", "builtin:laser", "builtin:hit", "builtin:jump"]) }
@@ -36,15 +37,26 @@ VStack(spacing: 12, alignment: .leading) {
             voices = audio.voices()
         }.id("sfx.burst")
         Button("Footsteps") {
-            for i in range(6) { after(i * 0.18) { audio.play("builtin:step", volume, i % 2 == 0 ? -0.4 : 0.4, 0.9 + random(i, 5) * 0.05) } }
+            for i in range(6) {
+                let timer = after(i * 0.18) {
+                    pendingSteps = filter(pendingSteps, pending => pending != timer)
+                    audio.play("builtin:step", volume, i % 2 == 0 ? -0.4 : 0.4, 0.9 + random(i, 5) * 0.05)
+                }
+                pendingSteps.append(timer)
+            }
             last = "steps"
         }.id("sfx.steps")
         Button("Hit (declarative)") { hits += 1 }.id("sfx.trigger")
-        Button("Stop all") { audio.stopAll(); voices = 0 }.id("sfx.stop")
+        Button("Stop all") {
+            for timer in pendingSteps { timer.cancel() }
+            pendingSteps = []
+            audio.stopAll()
+            voices = 0
+        }.id("sfx.stop")
     }
     HStack(spacing: 8) {
         Circle().fill(hits % 2 == 0 ? "#4c8bf5" : "#e5484d").frame(width: 14, height: 14).sound("builtin:hit", trigger: hits, volume: 0.9)
         Text("Last: \(last) · voices playing: \(voices) · hits: \(hits)").font(.caption).monospaced("digits").id("sfx.status")
     }
-    Text("A sound keeps at most 4 copies at once (voices: on .sound), so Rapid fire stops its oldest lasers instead of piling up. Apps get 32 voices per view, plugins 16, message widgets 4.").font(.caption).color(.secondary)
+    Text("A sound keeps at most 4 copies at once (voices: on .sound), so Rapid fire stops its oldest lasers instead of piling up. Stop all also cancels queued footsteps. Apps get 32 voices per view, plugins 16, message widgets 4.").font(.caption).color(.secondary)
 }.padding(20).audio(volume: 1)

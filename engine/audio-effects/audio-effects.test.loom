@@ -1,0 +1,30 @@
+test "Stop all cancels the rest of the footsteps" {
+    tap("sfx.steps")
+    advance(200)
+    expectCall("audio.play", count: 2)
+    tap("sfx.stop")
+    expectCall("audio.stopAll")
+    advance(1000)
+    expectCall("audio.play", count: 2)
+}
+
+test "Footsteps can play again after Stop all" {
+    tap("sfx.steps")
+    advance(200)
+    tap("sfx.stop")
+    tap("sfx.steps")
+    advance(1000)
+    expectCall("audio.play", count: 8)
+    expect(count(state("pendingSteps")) == 0)
+}
+
+test "Stop all cancels footsteps queued by multiple taps" {
+    tap("sfx.steps")
+    advance(100)
+    tap("sfx.steps")
+    advance(25)
+    expectCall("audio.play", count: 2)
+    tap("sfx.stop")
+    advance(1000)
+    expectCall("audio.play", count: 2)
+}
