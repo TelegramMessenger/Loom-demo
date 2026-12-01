@@ -1,0 +1,16 @@
+test "seven-day preset requests November 18 through 24 UTC" {
+    set(selected: "fixture-chat")
+    expectCall("telegram.messages.inRange", args: ["fixture-chat", 1794960000, 1795564799, 100, nil])
+}
+
+test "three-day preset requests November 22 through 24 UTC" {
+    set(selected: "fixture-chat")
+    select("range-preset", 1)
+    expectCall("telegram.messages.inRange", args: ["fixture-chat", 1795305600, 1795564799, 100, nil])
+}
+
+test "single-day preset requests November 23 UTC" {
+    set(selected: "fixture-chat")
+    select("range-preset", 2)
+    expectCall("telegram.messages.inRange", args: ["fixture-chat", 1795392000, 1795478399, 100, nil])
+}
