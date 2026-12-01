@@ -1,0 +1,10 @@
+{
+  "width": 900,
+  "height": 720,
+  "libraries": {
+    "store.watch": {"value": "fixture-chat"},
+    "telegram.search.count": {
+      "sequence": [{"value": 50}, {"value": 3}, {"value": 1}, {"value": 2}]
+    }
+  }
+}

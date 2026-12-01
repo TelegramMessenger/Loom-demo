@@ -1,0 +1,19 @@
+test "count follows the selected scope and returns to everywhere" {
+    expect(state("filteredCount") == 50)
+    tap("scope-channels")
+    expectCall("telegram.search.messages", args: ["design", "all", nil, 20, nil, nil, nil, nil, "channels", nil])
+    expectCall("telegram.search.count", args: ["design", "all", nil, nil, nil, nil, "channels", nil])
+    expect(state("filteredCount") == 3)
+    tap("scope-everywhere")
+    expectCall("telegram.search.count", args: ["design", "all", nil, nil, nil, nil, "everywhere", nil], count: 2)
+    expect(state("filteredCount") == 1)
+}
+
+test "count uses the saved chat and media filter together with scope" {
+    tap("scope-chat-toggle")
+    tap("filter-photos")
+    tap("scope-groups")
+    expectCall("telegram.search.messages", args: ["design", "photos", "fixture-chat", 20, nil, nil, nil, nil, "groups", nil])
+    expectCall("telegram.search.count", args: ["design", "photos", "fixture-chat", nil, nil, nil, "groups", nil])
+    expect(state("filteredCount") == 2)
+}

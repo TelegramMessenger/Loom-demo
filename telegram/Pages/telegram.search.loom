@@ -15,7 +15,7 @@ state hashtagCursor = nil
 state tab = 0
 
 state filteredResults = "__loading__" from telegram.search.messages(query: query == "" ? nil : query, filter: filterKind, peerId: inSelectedChat ? selectedPeer : nil, count: 20, cursor: searchCursor, fromPeerId: nil, minDate: nil, maxDate: nil, scope: scope, folderId: nil)
-state filteredCount = "__loading__" from telegram.search.count(query: query == "" ? nil : query, filter: filterKind, peerId: inSelectedChat ? selectedPeer : nil)
+state filteredCount = "__loading__" from telegram.search.count(query: query == "" ? nil : query, filter: filterKind, peerId: inSelectedChat ? selectedPeer : nil, fromPeerId: nil, minDate: nil, maxDate: nil, scope: scope, folderId: nil)
 state hashtagResults = "__loading__" from telegram.search.hashtag(hashtag: hashtag, peerId: inSelectedChat ? selectedPeer : nil, count: 20, cursor: hashtagCursor)
 state chatHits = "__loading__" from telegram.search.chats(query: query, scope: scope)
 state legacySearch = "__loading__" from telegram.messages.search(peerId: inSelectedChat ? selectedPeer : nil, query: query == "" ? nil : query, limit: 15)
