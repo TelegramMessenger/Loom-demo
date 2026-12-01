@@ -19,7 +19,7 @@
       "id": "telegram-date-range-stats",
       "path": "telegram/Pages/telegram.date-range-stats.loom",
       "section": "Telegram",
-      "summary": "Messages per day plotted with native Loom line, bar, and pie charts plus live locations and sync checks",
+      "summary": "Daily message counts for November 18–24, 22–24, or 23 (UTC), plus media breakdown, live locations, and sync checks",
       "title": "Date-Range Stats & Charts"
     },
     {
