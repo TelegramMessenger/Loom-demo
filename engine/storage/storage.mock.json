@@ -1,0 +1,20 @@
+{
+  "libraries": {
+    "store.watch": {
+      "sequence": [
+        {"value": 4},
+        {"value": [{"id": 1, "text": "first"}, {"id": 2, "text": "stale"}]}
+      ]
+    },
+    "store.set": {},
+    "store.get": {"value": [{"id": 1, "text": "first"}, {"id": 3, "text": "new"}]}
+  },
+  "scenarios": {
+    "counter-ahead": {
+      "libraries": {"store.get": {"value": 7}}
+    },
+    "counter-removed": {
+      "libraries": {"store.get": {"value": null}}
+    }
+  }
+}

@@ -1,0 +1,19 @@
+test "removing a note preserves newer stored notes" {
+    expect(element("store.remove.1").exists && element("store.remove.2").exists)
+    tap("store.remove.1")
+    expectCall("store.set", args: ["notes", [["id": 3, "text": "new"]]])
+}
+
+test "increment uses the latest stored count" {
+    scenario("counter-ahead")
+    expect(element("store.count").text == "4")
+    tap("store.plus")
+    expectCall("store.set", args: ["count", 8])
+}
+
+test "decrement uses the default after a stored count was removed" {
+    scenario("counter-removed")
+    expect(element("store.count").text == "4")
+    tap("store.minus")
+    expectCall("store.set", args: ["count", -1])
+}
