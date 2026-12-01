@@ -23,7 +23,10 @@ VStack(spacing: 12, alignment: .leading) {
     Wrap(8) {
         Button(paused ? "Resume" : "Pause") { paused = !paused }.id("music.pause")
         Button("Coin over the music") { audio.play("builtin:coin") }.id("music.coin")
-        Button("Imperative: Music 2 in 3 s") { audio.music("builtin:music2", 3) }.id("music.imperative")
+        Button("Crossfade to Music 2 (3 s)") {
+            audio.music(tracks[2], 3)
+            track = 2
+        }.id("music.imperative")
     }
     ZStack {
         Rect().fill(.surface).cornerRadius(12)
