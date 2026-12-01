@@ -1,0 +1,24 @@
+test "directory filters by name and stays filtered when live contacts change" {
+    expect(element("contact-fixture-birch").exists && element("contact-fixture-oak").exists)
+    expect(element("contacts-shown").text == "Shown: 2 · Close friends: 0")
+    type("contact-search-field", "  BIRCH  ")
+    expect(element("contact-fixture-birch").exists && !element("contact-fixture-oak").exists)
+    expect(element("contacts-shown").text == "Shown: 1 · Close friends: 0")
+    advance(40)
+    expect(element("contact-fixture-maple").exists && !element("contact-fixture-oak").exists)
+    expect(element("contacts-shown").text == "Shown: 2 · Close friends: 0")
+    expectCall("telegram.contacts.withPresence")
+    expectCall("telegram.contacts.search", count: 0)
+}
+
+test "directory finds a username with the at prefix" {
+    type("contact-search-field", "@SAMPLE_OAK")
+    expect(element("contact-fixture-oak").exists && !element("contact-fixture-birch").exists)
+    expectCall("telegram.contacts.search", count: 0)
+}
+
+test "directory shows an empty state for unmatched queries" {
+    type("contact-search-field", "missing")
+    expect(element("contacts-empty").exists)
+    expect(!element("contact-fixture-birch").exists && !element("contact-fixture-oak").exists)
+}

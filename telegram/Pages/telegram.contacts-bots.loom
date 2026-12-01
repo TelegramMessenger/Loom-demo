@@ -12,13 +12,18 @@ state contacts = "__loading__" from telegram.contacts.list()
 state withPresence = "__loading__" from telegram.contacts.withPresence()
 state closeFriends = "__loading__" from telegram.contacts.closeFriends()
 state topIds = "__loading__" from telegram.contacts.topIds()
-state contactHits = "__loading__" from telegram.contacts.search(query: contactQuery == "" ? "a" : contactQuery)
 state botCommands = "__loading__" from telegram.bots.commands(id: selectedBotId)
 state botCanSend = "__loading__" from telegram.bots.canSendMessages(botId: selectedBotId)
 state recentApps = "__loading__" from telegram.bots.recentApps()
 state recentInline = "__loading__" from telegram.bots.recentInline()
 state recommendedApps = "__loading__" from telegram.bots.recommendedAppIds()
 state botNameCheck = "__loading__" from telegram.bots.usernameAvailability(username: botUsername)
+
+func matchesContact(entry, query) {
+    let name = lower(entry.peer.title ?? entry.peer.id)
+    let username = lower(entry.peer.username ?? "")
+    return contains(name, query) || (username != "" && contains("@" + username, query))
+}
 
 component PanelBox(heading, note = "") {
     VStack(spacing: 8, alignment: .leading) {
@@ -64,19 +69,23 @@ ScrollView {
 
         if tab == 0 {
             PanelBox(heading: "Contacts Directory", note: "Total: \(contacts != "__loading__" && contacts != nil ? count(contacts) : 0) · Top: \(topIds != "__loading__" && topIds != nil ? count(topIds) : 0)") {
-                SearchField("Filter contacts", text: $contactQuery).id("contact-search-field")
-                Text("Search matches: \(contactHits != "__loading__" && contactHits != nil ? count(contactHits) : 0) · Close friends: \(closeFriends != "__loading__" && closeFriends != nil ? count(closeFriends) : 0)")
-                    .font(.caption).color(.secondary)
+                SearchField("Filter loaded contacts", text: $contactQuery).id("contact-search-field")
+                let query = lower(trim(contactQuery))
+                let visibleContacts = withPresence == "__loading__" || withPresence == nil ? [] : (
+                    query == "" ? withPresence : filter(withPresence, entry => matchesContact(entry, query))
+                )
+                Text("Shown: \(count(visibleContacts)) · Close friends: \(closeFriends != "__loading__" && closeFriends != nil ? count(closeFriends) : 0)")
+                    .font(.caption).color(.secondary).id("contacts-shown")
                 if withPresence == "__loading__" {
                     StateBanner(kind: "loading", message: "Loading contacts with presence…").id("contacts-loading")
                 } else if withPresence == nil {
                     StateBanner(kind: "error", message: "Contacts unavailable (contacts.read denied).").id("contacts-error")
-                } else if count(withPresence) == 0 {
-                    StateBanner(kind: "empty", message: "No contacts found.").id("contacts-empty")
+                } else if count(visibleContacts) == 0 {
+                    StateBanner(kind: "empty", message: query == "" ? "No contacts found." : "No loaded contacts match this filter.").id("contacts-empty")
                 } else {
                     ScrollView {
                         List(spacing: 6) {
-                            for entry in withPresence key entry.peer.id {
+                            for entry in visibleContacts key entry.peer.id {
                                 HStack(spacing: 10) {
                                     Circle().fill(entry.presence.isOnline == true ? .green : .secondary).frame(width: 8, height: 8)
                                     VStack(spacing: 2, alignment: .leading) {
@@ -150,7 +159,6 @@ ScrollView {
             "telegram.contacts.withPresence (live)",
             "telegram.contacts.closeFriends (live)",
             "telegram.contacts.topIds (live)",
-            "telegram.contacts.search (once)",
             "telegram.bots.commands (live)",
             "telegram.bots.canSendMessages (once)",
             "telegram.bots.recentApps (live)",

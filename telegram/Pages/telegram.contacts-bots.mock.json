@@ -1,0 +1,22 @@
+{
+  "width": 900,
+  "height": 720,
+  "libraries": {
+    "telegram.contacts.withPresence": {
+      "value": [
+        {"peer": {"id": "fixture-birch", "title": "Sample Birch"}, "presence": {"status": "online", "isOnline": true}},
+        {"peer": {"id": "fixture-oak", "title": "Sample Oak", "username": "sample_oak"}, "presence": {"status": "offline", "isOnline": false}}
+      ],
+      "publish": [
+        {
+          "delayMs": 40,
+          "value": [
+            {"peer": {"id": "fixture-birch", "title": "Sample Birch"}, "presence": {"status": "offline", "isOnline": false}},
+            {"peer": {"id": "fixture-maple", "title": "Maple Birch"}, "presence": {"status": "online", "isOnline": true}},
+            {"peer": {"id": "fixture-oak", "title": "Sample Oak", "username": "sample_oak"}, "presence": {"status": "offline", "isOnline": false}}
+          ]
+        }
+      ]
+    }
+  }
+}
