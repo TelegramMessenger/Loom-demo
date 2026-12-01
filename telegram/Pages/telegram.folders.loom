@@ -84,9 +84,11 @@ ScrollView {
                     for f in ["all", "unread", "muted", "unmuted", "bots", "users", "contacts", "groups", "channels", "archived"] key f {
                         let active = chatFilter == f
                         Text(f).font(.caption).padding(h: 9, v: 4).background(active ? .accent : .surface).color(active ? .accentText : .text).cornerRadius(10).onTap {
-                            chatFilter = f
-                            listCursor = nil
-                            filteredChats = "__loading__"
+                            if !active || listCursor != nil {
+                                chatFilter = f
+                                listCursor = nil
+                                filteredChats = "__loading__"
+                            }
                         }.id("chat-filter-" + f)
                     }
                 }
@@ -145,9 +147,11 @@ ScrollView {
                                 .color(active ? .accentText : .text)
                                 .cornerRadius(10)
                                 .onTap {
-                                    selectedFolderId = f.id
-                                    folderCursor = nil
-                                    folderChats = "__loading__"
+                                    if !active || folderCursor != nil {
+                                        selectedFolderId = f.id
+                                        folderCursor = nil
+                                        folderChats = "__loading__"
+                                    }
                                 }
                                 .id("folder-\(f.id)")
                         }

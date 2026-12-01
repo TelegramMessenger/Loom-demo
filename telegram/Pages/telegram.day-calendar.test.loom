@@ -1,0 +1,39 @@
+test "reselecting the current day keeps its first page visible" {
+    expect(element("msg-fixture-message").visible)
+    tap("day-23")
+    expect(element("msg-fixture-message").visible && !element("day-loading").exists)
+    expectCall("telegram.messages.forDay", args: ["fixture-chat", "2026-11-23", 0, 20, nil])
+}
+
+test "reselecting the current offset keeps its first page visible" {
+    expect(element("msg-fixture-message").visible)
+    tap("tz-UTC")
+    expect(element("msg-fixture-message").visible && !element("day-loading").exists)
+    expectCall("telegram.messages.forDay", args: ["fixture-chat", "2026-11-23", 0, 20, nil])
+}
+
+test "reselecting the current chat keeps its first page visible" {
+    expect(element("msg-fixture-message").visible)
+    tap("day-chat-fixture-chat")
+    expect(element("msg-fixture-message").visible && !element("day-loading").exists)
+    expect(state("targetMessageId") == "fixture-message")
+    expectCall("telegram.messages.forDay", args: ["fixture-chat", "2026-11-23", 0, 20, nil])
+}
+
+test "changing day and offset refreshes the query" {
+    tap("day-24")
+    expect(element("msg-fixture-message").visible)
+    expectCall("telegram.messages.forDay", args: ["fixture-chat", "2026-11-24", 0, 20, nil])
+    tap("tz-UTC+4")
+    expect(element("msg-fixture-message").visible)
+    expectCall("telegram.messages.forDay", args: ["fixture-chat", "2026-11-24", 14400, 20, nil])
+}
+
+test "reselecting the current day from a later page returns to page one" {
+    tap("day-load-more")
+    expect(state("cursor") == "fixture-cursor")
+    expectCall("telegram.messages.forDay", args: ["fixture-chat", "2026-11-23", 0, 20, "fixture-cursor"])
+    tap("day-23")
+    expect(state("cursor") == nil && element("msg-fixture-message").visible)
+    expectCall("telegram.messages.forDay", args: ["fixture-chat", "2026-11-23", 0, 20, nil], count: 2)
+}

@@ -1,3 +1,17 @@
+test "reselecting Main preserves the chat list" {
+    expect(count(state("chats").items) == 1)
+    tap("folder-main")
+    expect(count(state("chats").items) == 1)
+    expectCall("telegram.chats.list", args: ["root", 25])
+}
+test "reselecting Archive preserves the chat list" {
+    tap("folder-archive")
+    expect(count(state("chats").items) == 1)
+    tap("folder-archive")
+    expect(count(state("chats").items) == 1)
+    expectCall("telegram.chats.list", args: ["archive", 25])
+}
+
 test "shows unread badge chats and api footer" {
     expect(element("unread-badge-count").text == "14")
     expect(element("peer:2:42").exists)

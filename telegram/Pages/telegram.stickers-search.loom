@@ -61,17 +61,20 @@ ScrollView {
         }
 
         PanelBox(heading: "Search Query", note: "Installed packs: \(installedPacks != "__loading__" && installedPacks != nil ? count(installedPacks) : 0)") {
-            SearchField("Search stickers, emoji, or GIFs", text: $query).id("sticker-query")
+            SearchField("Search stickers, emoji, or GIFs", text: $query)
+                .onChange { gifCursor = nil }
+                .id("sticker-query")
             if categories != "__loading__" && categories != nil && count(categories.groups ?? []) > 0 {
                 ScrollView(.horizontal) {
                     HStack(spacing: 6) {
                         for grp in slice(categories.groups ?? [], 0, 50) key grp.id {
                             Text(grp.title ?? str(grp.id)).font(.caption).padding(h: 10, v: 4).background(.surface).cornerRadius(10).onTap {
-                                query = lower(grp.title ?? query)
+                                let categoryQuery = lower(grp.title ?? query)
+                                if categoryQuery != query || gifCursor != nil { gifResults = "__loading__" }
+                                if categoryQuery != query { stickerResults = "__loading__" }
+                                query = categoryQuery
                                 gifCursor = nil
-                                stickerResults = "__loading__"
-                                gifResults = "__loading__"
-                            }
+                            }.id("category-" + str(grp.id))
                         }
                     }
                 }.frame(height: 28)

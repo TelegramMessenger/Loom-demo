@@ -1,0 +1,6 @@
+test "reselecting a feed interest keeps its result" {
+    expect(state("feedResults") != "__loading__")
+    tap("feed-category-sample")
+    expect(state("feedResults") != "__loading__")
+    expectCall("telegram.feed.search", args: ["swift", 15])
+}

@@ -1,0 +1,28 @@
+test "reselecting the category preserves stickers and GIFs" {
+    tap("category-fixture")
+    expect(state("stickerResults") != "__loading__" && state("gifResults") != "__loading__")
+}
+
+test "same category resets a paginated GIF query without hiding stickers" {
+    set(gifCursor: "fixture-cursor")
+    tap("category-fixture")
+    expect(state("gifCursor") == nil && state("gifResults") != "__loading__")
+    expect(state("stickerResults") != "__loading__")
+    expectCall("telegram.search.gifs", args: ["cat", nil], count: 2)
+    expectCall("telegram.stickers.search", count: 1)
+}
+
+test "typing a new query after paging starts at the first page" {
+    scenario("paged-search")
+    select("sticker-tabs", 2)
+    tap("gifs-load-more")
+    expectCall("telegram.search.gifs", args: ["cat", "fixture-cat-next"])
+    type("sticker-query", "s")
+    expectCall("telegram.search.gifs", args: ["cats", nil])
+    expectCall("telegram.search.gifs", args: ["cats", "fixture-cat-next"], count: 0)
+    expect(state("gifCursor") == nil)
+    expect(state("gifResults").items[0].id == "fixture-cats-1")
+    tap("gifs-load-more")
+    expectCall("telegram.search.gifs", args: ["cats", "fixture-cats-next"])
+    expect(state("gifResults").items[0].id == "fixture-cats-2")
+}
