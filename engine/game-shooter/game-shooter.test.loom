@@ -1,0 +1,20 @@
+test "comet hits score during play and the final hull hit freezes the score" {
+    set(lives: 1, rocks: [["id": "r1"], ["id": "r2"], ["id": "r3"]], shots: [["id": "b1"], ["id": "b2"]])
+    handle("collide", args: ["b1", "r1", 1])
+    expect(score == 10)
+    handle("collide", args: ["ship", "r2", 1])
+    expect(over && lives == 0 && score == 10 && best == 10)
+    handle("collide", args: ["r3", "b2", 1])
+    expect(score == 10 && best == 10)
+    expect(element("sweep.score").text == "10")
+    expect(count(rocks) == 0 && count(shots) == 0)
+}
+
+test "restarting opens a new scoring round and keeps the best score" {
+    set(over: true, lives: 0, score: 20, best: 20)
+    handle("key", args: ["r", true])
+    expect(!over && lives == 3 && score == 0 && best == 20)
+    set(rocks: [["id": "r1"]], shots: [["id": "b1"]])
+    handle("collide", args: ["r1", "b1", 1])
+    expect(score == 10 && best == 20)
+}
