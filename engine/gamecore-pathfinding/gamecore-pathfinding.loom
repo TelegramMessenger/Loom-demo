@@ -44,7 +44,10 @@ state route = []
 state diagonal = true
 state build = false
 state goal = [440, 140]
-state info = ""
+
+on recalculateRoute() {
+    route = p2d.path(24, 24, goal[0], goal[1], diagonal)
+}
 
 on tap(x, y) {
     if build {
@@ -53,9 +56,7 @@ on tap(x, y) {
     } else {
         goal = [x, y]
     }
-    let found = p2d.path(24, 24, goal[0], goal[1], diagonal)
-    route = found ?? []
-    info = found == nil ? "no path" : "\(count(route)) corners"
+    emit("recalculateRoute")
 }
 
 VStack(spacing: 12, alignment: .leading) {
@@ -65,14 +66,15 @@ VStack(spacing: 12, alignment: .leading) {
         Button(build ? "Click builds walls" : "Click sets the goal") { build = !build }.id("path.mode")
         Button(diagonal ? "Diagonal moves" : "4-way moves") {
             diagonal = !diagonal
-            route = p2d.path(24, 24, goal[0], goal[1], diagonal) ?? []
+            emit("recalculateRoute")
         }.id("path.diagonal")
         Spacer()
-        Text(info).font(.caption).color(.secondary)
+        Text(route == nil ? "no path" : (count(route) == 0 ? "" : "\(count(route)) corners"))
+            .font(.caption).color(.secondary).id("path.status")
     }
     Physics(gravity: [0, 0], bounds: false) {
         Tilemap("maze", scale: 2)
-        for p, i in route key i {
+        for p, i in route ?? [] key i {
             Circle().fill(.orange).frame(width: 10, height: 10).offset(x: p[0] - 5, y: p[1] - 5)
         }
         Circle().fill(.green).frame(width: 12, height: 12).offset(x: 18, y: 18)
