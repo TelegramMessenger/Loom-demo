@@ -1,0 +1,14 @@
+{
+  "libraries": {
+    "g3d.position": {"value": [-1, 0.9, 1]},
+    "g3d.navPath": {
+      "sequence": [
+        {"value": [[-1, 0, 1], [2, 0, 2]]},
+        {"value": null},
+        {"value": [[-1, 0, 1], [1, 0, 0]]}
+      ]
+    },
+    "g3d.navigate": {},
+    "g3d.walk": {}
+  }
+}
