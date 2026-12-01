@@ -1,0 +1,24 @@
+{
+  "width": 900,
+  "height": 720,
+  "scenarios": {
+    "notifications-without-posts": {
+      "libraries": {"telegram.stats.channel": {"value": {"enabledNotificationsValue": 3, "enabledNotificationsTotal": 4, "postInteractions": []}}}
+    },
+    "everyone-notified": {
+      "libraries": {"telegram.stats.channel": {"value": {"enabledNotificationsValue": 1, "enabledNotificationsTotal": 1, "postInteractions": [{"views": 10}]}}}
+    },
+    "all-muted": {
+      "libraries": {"telegram.stats.channel": {"value": {"enabledNotificationsValue": 0, "enabledNotificationsTotal": 8, "postInteractions": [{"views": 10}]}}}
+    },
+    "fractional-part": {
+      "libraries": {"telegram.stats.channel": {"value": {"enabledNotificationsValue": 0.5, "enabledNotificationsTotal": 2, "postInteractions": [{"views": 10}]}}}
+    },
+    "missing-part": {
+      "libraries": {"telegram.stats.channel": {"value": {"enabledNotificationsTotal": 8, "postInteractions": [{"views": 10}]}}}
+    },
+    "zero-total": {
+      "libraries": {"telegram.stats.channel": {"value": {"enabledNotificationsValue": 0, "enabledNotificationsTotal": 0, "postInteractions": [{"views": 10}]}}}
+    }
+  }
+}
