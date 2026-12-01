@@ -5,7 +5,7 @@ title "Story Upload Monitor"
 
 state savedPeer = nil from store.watch("telegram.demo.peerId", nil)
 state selectedPeer = "peer:0:9"
-state stableId = 7001
+state stableId = nil
 
 state pendingUploads = "__loading__" from telegram.stories.pendingUploads()
 state allProgress = "__loading__" from telegram.stories.allUploadProgress()
@@ -13,9 +13,23 @@ state singleProgress = "__loading__" from telegram.stories.uploadProgress(stable
 state uploadEvents = "__loading__" from telegram.stories.uploadEvents()
 state mappedStoryId = "__loading__" from telegram.stories.pendingId(peerId: selectedPeer, stableId: stableId)
 
+func selectUpload(id) {
+    if stableId != id {
+        stableId = id
+        singleProgress = "__loading__"
+        mappedStoryId = "__loading__"
+    }
+}
+
 on change(name) {
     if name == "savedPeer" && savedPeer != nil {
         selectedPeer = savedPeer
+    }
+    if name == "pendingUploads" && stableId == nil && pendingUploads != "__loading__" && pendingUploads != nil {
+        let firstId = parseInt(first(keys(pendingUploads)))
+        if firstId != nil {
+            selectUpload(firstId)
+        }
     }
 }
 
@@ -56,21 +70,20 @@ ScrollView {
             Text("Live upload queue, per-peer progress bars, completion events, and synchronous stable-ID lookup").font(.caption).color(.secondary)
         }
 
-        PanelBox(heading: "Active Upload Progress", note: "Stable ID: \(stableId)") {
-            HStack(spacing: 8) {
-                Button("ID 7001") { stableId = 7001 }.background(stableId == 7001 ? .accent : .surface).color(stableId == 7001 ? .accentText : .text)
-                Button("ID 7002") { stableId = 7002 }.background(stableId == 7002 ? .accent : .surface).color(stableId == 7002 ? .accentText : .text)
-                Spacer()
-                Text("Mapped server ID: \(mappedStoryId != "__loading__" && mappedStoryId != nil ? str(mappedStoryId) : "pending")").font(.caption).monospaced().color(.accent)
+        PanelBox(heading: "Active Upload Progress", note: stableId == nil ? "" : "Stable ID: \(stableId)") {
+            if stableId != nil {
+                Text("Mapped server ID: \(mappedStoryId != "__loading__" && mappedStoryId != nil ? str(mappedStoryId) : "pending")").font(.caption).monospaced().color(.accent).id("upload-server-id")
             }
-            if singleProgress == "__loading__" {
+            if stableId == nil {
+                StateBanner(kind: "empty", message: "Select a pending upload to inspect its progress.")
+            } else if singleProgress == nil || (pendingUploads != nil && pendingUploads != "__loading__" && pendingUploads[str(stableId)] == nil) {
+                StateBanner(kind: "empty", message: "No active upload for stable ID \(stableId).").id("upload-error")
+            } else if singleProgress == "__loading__" {
                 StateBanner(kind: "loading", message: "Watching story upload progress…").id("upload-loading")
-            } else if singleProgress == nil {
-                StateBanner(kind: "error", message: "No active upload for stable ID \(stableId).").id("upload-error")
             } else {
                 HStack(spacing: 10) {
                     Progress(singleProgress).fillWidth().id("upload-bar")
-                    Text("\(round(singleProgress * 100))%").font(.caption).bold().monospaced("digits")
+                    Text("\(round(singleProgress * 100))%").font(.caption).bold().monospaced("digits").id("upload-progress-percent")
                 }
             }
             if uploadEvents != "__loading__" && uploadEvents != nil {
@@ -87,11 +100,19 @@ ScrollView {
                 StateBanner(kind: "empty", message: "No pending story uploads right now.").id("uploads-empty")
             } else {
                 for k in slice(keys(pendingUploads), 0, 50) key k {
-                    HStack {
-                        Text("Stable #\(k)").font(.caption).monospaced()
-                        Spacer()
-                        Text("\(round((pendingUploads[k] ?? 0) * 100))%").font(.caption).bold()
-                    }.padding(8).background(.surface).cornerRadius(8).fillWidth()
+                    let id = parseInt(k)
+                    Button {
+                        HStack {
+                            Text("Stable #\(k)").font(.caption).monospaced()
+                            Spacer()
+                            Text("\(round((pendingUploads[k] ?? 0) * 100))%").font(.caption).bold()
+                        }.padding(8).fillWidth()
+                    }
+                    .onTap { selectUpload(id) }
+                    .disabled(id == nil)
+                    .background(stableId == id ? color(.accent, opacity: 0.14) : .surface)
+                    .cornerRadius(8)
+                    .id("pending-upload-" + k)
                 }
             }
             if allProgress != "__loading__" && allProgress != nil && count(keys(allProgress)) > 0 {

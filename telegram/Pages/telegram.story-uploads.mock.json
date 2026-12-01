@@ -1,0 +1,16 @@
+{
+  "width": 900,
+  "height": 720,
+  "libraries": {
+    "telegram.stories.pendingUploads": {
+      "value": {},
+      "publish": [
+        {"delayMs": 20, "value": {"42": 0.25, "91": 0.75}},
+        {"delayMs": 60, "value": {"42": 0.60}}
+      ]
+    },
+    "telegram.stories.uploadProgress": {
+      "sequence": [{"value": null}, {"value": 0.25}, {"value": 0.75}]
+    }
+  }
+}
