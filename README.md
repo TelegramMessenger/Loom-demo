@@ -23,6 +23,8 @@ loomc check engine/layout/layout.loom
 
 Some demos use host libraries and views that the editor provides (`ui`, `store`, `finder`, `Switch`, `Checkbox`, `Quote`); `loomc check` without that host profile reports them as unknown.
 
+The Live Chat demo remembers the selected chat and message. Choosing another chat clears the previous message ID, even when the new chat is empty. **Clear** removes both IDs from the demo store.
+
 ## Versions
 
 Each branch targets an engine version. `main` follows the current engine; a demo that needs a newer engine than the editor running it is listed but not opened.

@@ -26,7 +26,7 @@ on change(name) {
     if name == "savedPeer" && savedPeer != nil && selected == nil {
         selected = savedPeer
     }
-    if name == "messages" && messages != "__loading__" && messages != nil && count(messages) > 0 {
+    if name == "messages" && selected != nil && messages != "__loading__" && messages != nil && count(messages) > 0 {
         let firstId = messages[0].id
         if focusedMessageId == nil && firstId != nil {
             focusedMessageId = firstId
@@ -35,6 +35,13 @@ on change(name) {
             store.set("telegram.demo.messageId", firstId)
         }
     }
+}
+
+func clearMessageSelection() {
+    focusedMessageId = nil
+    aroundAnchorId = nil
+    loadIds = []
+    store.remove("telegram.demo.messageId")
 }
 
 on storeError(reason, key) {
@@ -118,9 +125,7 @@ ScrollView {
                     if selected != nil {
                         Button("Clear") {
                             selected = nil
-                            focusedMessageId = nil
-                            aroundAnchorId = nil
-                            loadIds = []
+                            clearMessageSelection()
                             store.remove("telegram.demo.peerId")
                         }.background(.surface).color(.secondary).id("clear-chat")
                     }
@@ -168,9 +173,7 @@ ScrollView {
                                         messages = "__loading__"
                                         peerUnread = "__loading__"
                                         topMessage = "__loading__"
-                                        focusedMessageId = nil
-                                        aroundAnchorId = nil
-                                        loadIds = []
+                                        clearMessageSelection()
                                         selected = chat.peerId
                                         store.set("telegram.demo.peerId", chat.peerId)
                                     }
