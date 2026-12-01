@@ -1,0 +1,69 @@
+title "Loom3D: camera controls"
+// Cameras are values: .perspective, .ortho and .follow. Orbit, zoom and fov come from state, so keys and sliders move them
+import g3d
+
+state mode = 0
+state yaw = 35.0
+state pitch = 30.0
+state dist = 12.0
+state fov = 45.0
+state smooth = 0.25
+state target = 0
+
+func cam(m, y, p, d, f, s, t) = m == 0 ? .perspective(fov: f, position: [sin(y * 0.01745) * cos(p * 0.01745) * d, sin(p * 0.01745) * d, cos(y * 0.01745) * cos(p * 0.01745) * d], target: [0, 0.5, 0]) : (m == 1 ? .ortho(size: d * 0.8, position: [sin(y * 0.01745) * 20, sin(p * 0.01745) * 20 + 2, cos(y * 0.01745) * 20], target: [0, 0.5, 0]) : .follow(t == 0 ? "cart" : "drone", offset: [sin(y * 0.01745) * d * 0.5, 2 + p * 0.06, cos(y * 0.01745) * d * 0.5], smoothing: s, fov: f))
+
+on key(code, down) {
+    if down && (code == "left" || code == "a") { yaw -= 10 }
+    if down && (code == "right" || code == "d") { yaw += 10 }
+    if down && (code == "up" || code == "w") { pitch = min(85, pitch + 6) }
+    if down && (code == "down" || code == "s") { pitch = max(5, pitch - 6) }
+    if down && code == "space" { mode = (mode + 1) % 3 }
+}
+
+on tap3d(id, x, y, z) { if id == "cart" || id == "drone" { mode = 2; target = id == "cart" ? 0 : 1 } }
+
+component Knob(title, value) {
+    HStack { Text(title).font(.caption); Spacer(); Text(value).font(.caption).color(.secondary).monospaced("digits") }.frame(width: 240)
+}
+
+VStack(spacing: 12, alignment: .leading) {
+    VStack(spacing: 2, alignment: .leading) {
+        Text("Camera controls").font(.title)
+        Text("Click the scene first · ← → orbit, ↑ ↓ tilt, Space cycles perspective / ortho / follow · click the cart or the drone to follow it · sliders set distance, fov and follow smoothing").font(.caption).color(.secondary)
+    }
+    HStack(spacing: 16, alignment: .top) {
+        VStack(spacing: 6, alignment: .leading) {
+            Segments(titles: ["Perspective", "Ortho", "Follow"], selected: mode, compact: true).frame(width: 240, height: 28).onChange { mode = newValue }.id("cam.mode")
+            if mode == 2 {
+                Segments(titles: ["Cart", "Drone"], selected: target, compact: true).frame(width: 240, height: 28).onChange { target = newValue }.id("cam.target")
+            }
+            Knob(title: "Orbit", value: "\(round(yaw))°")
+            Slider(value: $yaw, min: -180, max: 180).frame(width: 240).id("cam.yaw")
+            Knob(title: "Tilt", value: "\(round(pitch))°")
+            Slider(value: $pitch, min: 5, max: 85).frame(width: 240).id("cam.pitch")
+            Knob(title: mode == 1 ? "Ortho size" : "Distance", value: fixed(dist, 1))
+            Slider(value: $dist, min: 4, max: 24).frame(width: 240).id("cam.dist")
+            Knob(title: "Field of view", value: "\(round(fov))°")
+            Slider(value: $fov, min: 20, max: 90).frame(width: 240).id("cam.fov")
+            Knob(title: "Follow smoothing", value: "\(fixed(smooth, 2)) s")
+            Slider(value: $smooth, min: 0, max: 1).frame(width: 240).id("cam.smooth")
+        }
+        Scene3D(camera: cam(mode, yaw, pitch, dist, fov, smooth, target), background: "#bfe3ff", fog: [24, 60]) {
+            Light(.ambient, intensity: 0.5)
+            Light(.directional, intensity: 0.85, direction: [-0.4, -1, -0.5])
+            Mesh(.plane).size([60, 1, 60]).color("#9ccf7a")
+            for i in range(16) key i {
+                Mesh(.box).size([0.8, 1 + random(i * 5, 4), 0.8]).position([cos(i * 0.3927) * 7, (1 + random(i * 5, 4)) / 2, sin(i * 0.3927) * 7]).color(hsl(i * 22, 45, 60))
+            }
+            Mesh(.cylinder).size([12.6, 0.04, 12.6]).position([0, 0.02, 0]).color("#7a9c6a").castShadow(false)
+            Group {
+                Mesh(.box).size([1, 0.4, 0.6]).position([0, 0.35, 0]).color("#e5484d")
+                Mesh(.box).size([0.5, 0.3, 0.5]).position([-0.1, 0.7, 0]).color("#ffd6d6")
+            }.position([0, 0, 4.5]).move([2.4, 0, 0], wrap: [-6, 6]).id("cart")
+            Group {
+                Mesh(.box).size([0.6, 0.15, 0.6]).color("#2b2f3a")
+                Mesh(.box).size([1.4, 0.04, 0.12]).position([0, 0.1, 0]).color("#4c8bf5").spin([0, 720, 0])
+            }.position([0, 3, 0]).move([0, 0, 1.6], wrap: [-5, 5]).id("drone")
+        }.frame(width: 380, height: 400).cornerRadius(14).clip().id("cam.scene")
+    }
+}.padding(20)

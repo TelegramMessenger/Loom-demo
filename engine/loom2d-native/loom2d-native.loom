@@ -1,0 +1,52 @@
+title "Loom2D with native views"
+import p2d
+
+state balls = [0, 1, 2, 3, 4]
+state next = 5
+state hits = 0
+state rests = 0
+state over = true
+state name = ""
+state alerts = true
+state drops = 0
+
+on collide(a, b, speed) { if speed > 300 { hits += 1 } }
+on settle() { rests += 1 }
+
+component Demo(title, note) {
+    VStack(spacing: 6, alignment: .leading) {
+        Text(title).font(.headline)
+        Text(note).font(.caption).color(.secondary)
+        VStack(spacing: 10, alignment: .leading) { content }.padding(14).background(.card).cornerRadius(14).fillWidth()
+    }
+}
+
+ScrollView {
+    VStack(spacing: 22, alignment: .leading) {
+        VStack(spacing: 4, alignment: .leading) {
+            Text("Loom2D with native views").font(.largeTitle)
+            Text("Physics bodies next to native controls (one Physics world per view, so this is its own page)").color(.secondary)
+        }
+
+        Demo(title: "2D with native controls", note: "Bodies fall on a native text field and switch row; toggle whether the balls draw over the native views (aboveNatives) or under them") {
+            HStack(spacing: 10) {
+                Text("Draw balls over native views")
+                Spacer()
+                Toggle(isOn: $over).id("p2d.over")
+            }
+            HStack(spacing: 8) {
+                Button("Drop balls") { drops += 1; p2d.burst(180, 0, 40, 600) }.id("p2d.drop")
+                Button("Wake") { p2d.jump("field", 500, 40) }.id("p2d.jump")
+            }
+            Physics(gravity: [0, 1200]) {
+                VStack(spacing: 10, alignment: .leading) {
+                    TextField("A native text field", text: $name).frame(width: 260).id("field.native")
+                    HStack { Text("Native switch"); Spacer(); Toggle(isOn: $alerts) }.padding(h: 10, v: 6).frame(width: 260).background(.card).cornerRadius(10)
+                }.offset(x: 40, y: 110).body(.static).id("field")
+                for b in range(8) key b {
+                    Circle().fill(hsl(b * 45, 75, 55)).frame(width: 26, height: 26).offset(x: 50 + b * 34, y: 10 + (b % 3) * 20).body(.dynamic, restitution: 0.5, drag: true).aboveNatives(over).id("drop\(b)_\(drops)")
+                }
+            }.frame(height: 230).fillWidth().background(.surface).cornerRadius(12).clip().id("physics.native")
+        }
+    }.padding(20)
+}.background(.surface)

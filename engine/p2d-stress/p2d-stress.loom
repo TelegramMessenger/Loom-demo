@@ -1,0 +1,40 @@
+title "Loom2D: stress"
+// Thousands of bodies on a multithreaded wide solver; time.frame() counts display frames for the fps readout
+import p2d
+import time
+
+state target = 800
+state wave = 0
+state now = 0 from time.frame()
+state frames = 0
+state since = 0
+state fps = 0
+state circles = true
+
+on change(name) {
+    if name == "now" {
+        frames += 1
+        if now - since >= 500 { fps = round(frames * 1000 / max(1, now - since)); frames = 0; since = now }
+    }
+}
+
+VStack(spacing: 12, alignment: .leading) {
+    VStack(spacing: 2, alignment: .leading) {
+        Text("Stress: many bodies").font(.title)
+        Text("Pick a count and Drop · Shake wakes the whole pile · the readout is display frames per second while the pile moves").font(.caption).color(.secondary)
+    }
+    HStack(spacing: 12) {
+        Text("\(target) bodies").font(.headline).monospaced("digits").frame(width: 120)
+        Slider(value: $target, min: 100, max: 2400, step: 100).frame(width: 200).id("stress.count")
+        Button("Drop") { wave += 1 }.id("stress.drop")
+        Button("Shake") { p2d.shake(1200) }.id("stress.shake")
+        HStack(spacing: 6) { Text("Circles").frame(width: 56); Toggle(isOn: $circles).id("stress.circles") }
+        Spacer()
+        Text("\(fps) fps").font(size: 20, weight: "bold").color(fps >= 110 ? .green : (fps >= 55 ? .orange : .red)).monospaced("digits").frame(width: 100).id("stress.fps")
+    }
+    Physics(gravity: [0, 1500]) {
+        for i in range(target) key "\(wave)_\(i)" {
+            Rect().fill(hsl((i * 7 + wave * 40) % 360, 70, 58)).frame(width: 9, height: 9).cornerRadius(circles && i % 2 == 0 ? 4.5 : 2).offset(x: 6 + (i % 60) * 9.8, y: 6 + floor(i / 60) * 9.8).body(.dynamic, shape: circles && i % 2 == 0 ? .circle : .box, restitution: 0.1)
+        }
+    }.frame(width: 600, height: 390).background(.surface).cornerRadius(14).clip().id("stress.physics")
+}.padding(20)

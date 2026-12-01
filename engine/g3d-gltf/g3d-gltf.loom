@@ -1,0 +1,100 @@
+title "Loom3D: glTF characters"
+import g3d
+
+state clip = "walk"
+state run = 0.0
+state wave = false
+state speed = 1.0
+state blend = 0.3
+state yaw = 25.0
+state lantern = true
+state crowd = true
+state info = "Tap Inspect after the model loads"
+
+on key(code, down) {
+    if down && code == "1" { clip = "idle" }
+    if down && code == "2" { clip = "walk" }
+    if down && code == "3" { clip = "dance" }
+    if down && (code == "space" || code == "4") { clip = "jump" }
+    if down && code == "w" { wave = !wave }
+    if down && (code == "left" || code == "a") { yaw -= 20 }
+    if down && (code == "right" || code == "d") { yaw += 20 }
+}
+
+on inspect() {
+    let clips = g3d.clips("robot")
+    let joints = g3d.joints("robot")
+    let hand = g3d.jointPosition("robot", "rightHand")
+    info = "\(count(joints)) joints · clips \(join(clips, ", ")) · right hand y \(hand == nil ? "—" : fixed(hand[1], 2))"
+}
+
+VStack(spacing: 12, alignment: .leading) {
+    VStack(spacing: 2, alignment: .leading) {
+        Text("glTF characters").font(.title)
+        Text("robot.glb is parsed by LoomGLTF inside the sandboxed model service, then shares the USDZ payload, GPU skinning and instancing · run mix follows the walk phase, the wave layer only moves the chest subtree").font(.caption).color(.secondary)
+    }
+    HStack(spacing: 10) {
+        Button("Idle") { clip = "idle" }.id("gltf.idle")
+        Button("Walk") { clip = "walk" }.id("gltf.walk")
+        Button("Dance (STEP)") { clip = "dance" }.id("gltf.dance")
+        Button("Jump") { clip = "jump" }.id("gltf.jump")
+        Button("Inspect") { emit("inspect") }.id("gltf.inspect")
+        Spacer()
+        Text(info).font(.caption).color(.secondary).monospaced("digits").lineLimit(1).id("gltf.info")
+    }
+    HStack(spacing: 16) {
+        HStack(spacing: 6) {
+            Text("Run mix \(fixed(run, 2))").font(.caption).monospaced("digits").frame(width: 82, alignment: .leading)
+            Slider(value: $run, min: 0.0, max: 1.0, step: 0.05).frame(width: 110).id("gltf.run")
+        }
+        HStack(spacing: 6) {
+            Text("Speed \(fixed(speed, 1))x").font(.caption).monospaced("digits").frame(width: 70, alignment: .leading)
+            Slider(value: $speed, min: 0.2, max: 2.0, step: 0.1).frame(width: 100).id("gltf.speed")
+        }
+        HStack(spacing: 6) {
+            Text("Fade \(fixed(blend, 2))s").font(.caption).monospaced("digits").frame(width: 70, alignment: .leading)
+            Slider(value: $blend, min: 0.0, max: 0.6, step: 0.05).frame(width: 100).id("gltf.blend")
+        }
+        HStack(spacing: 6) { Text("Wave layer").font(.caption); Toggle(isOn: $wave).id("gltf.wave") }
+        HStack(spacing: 6) { Text("Lantern").font(.caption); Toggle(isOn: $lantern).id("gltf.lantern") }
+        HStack(spacing: 6) { Text("Crowd").font(.caption); Toggle(isOn: $crowd).id("gltf.crowd") }
+    }
+    Scene3D(
+        camera: .perspective(fov: 40, position: [0, 1.9, 5.2], target: [0, 1.0, 0]),
+        background: "#10151f",
+        fog: [9, 26],
+        fogColor: "#10151f"
+    ) {
+        Light(.ambient, color: "#c9d6ff", intensity: 0.45)
+        Light(.directional, color: "#fff2df", intensity: 0.95, direction: [-0.5, -1, -0.6])
+        Mesh(.plane).size([40, 1, 40]).material(.pbr("#222b3a", roughness: 0.85, metalness: 0.05))
+        Mesh(.cylinder).size([2.2, 0.06, 2.2]).position([0, 0.03, 0]).material(.pbr("#33415a", roughness: 0.4, metalness: 0.5))
+        Model("robot.glb") {
+            if lantern {
+                Group {
+                    Mesh(.sphere).size(0.12).position([0, -0.12, 0.04]).material(.unlit("#ffd27a"))
+                    Light(.point, color: "#ffcf73", intensity: 0.9, range: 2.5).position([0, -0.12, 0.1])
+                }.attach("leftHand")
+            }
+        }
+        .rotation([0, yaw, 0])
+        .play(clip, loop: clip != "jump", blend: blend)
+        .mix("run", weight: clip == "walk" ? run : 0)
+        .mix("wave", weight: wave ? 1 : 0, joint: "chest")
+        .speed(speed)
+        .id("robot")
+        if crowd {
+            for i in range(6) key i {
+                let side = i % 2 == 0 ? -1 : 1
+                let row = floor(i / 2)
+                Model("robot.glb")
+                    .position([side * (2.0 + row * 1.1), 0, -1.6 - row * 1.8])
+                    .rotation([0, -side * 30, 0])
+                    .play(i % 3 == 0 ? "dance" : (i % 3 == 1 ? "idle" : "walk"), loop: true, time: i * 0.21)
+                    .mix("wave", weight: i % 2, joint: "chest")
+                    .speed(0.8 + (i % 4) * 0.12)
+                    .id("crowd_\(i)")
+            }
+        }
+    }.frame(height: 400).fillWidth().cornerRadius(14).clip().id("gltf.scene")
+}.padding(20)

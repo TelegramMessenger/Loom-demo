@@ -1,0 +1,40 @@
+title "Native + 2D: native frames as walls"
+// Native views are ordinary elements, so .body(.static) turns their frames into walls; static bodies follow layout moves
+import p2d
+
+state balls = []
+state n = 0
+state shift = 0.4
+state name = ""
+state alerts = true
+state saved = 0
+state bounces = 0
+
+on collide(a, b, speed) {
+    if speed > 200 && (a == "wall.field" || b == "wall.field" || a == "wall.switch" || b == "wall.switch" || a == "wall.button" || b == "wall.button") { bounces += 1 }
+}
+
+on tap(x, y) { n += 1; let all = balls + [["id": "ball\(n)", "x": x - 9, "y": y - 9]]; balls = slice(all, max(0, count(all) - 60), count(all)) }
+
+VStack(spacing: 12, alignment: .leading) {
+    VStack(spacing: 2, alignment: .leading) {
+        Text("Native frames as walls").font(.title)
+        Text("Click empty space to drop a ball, or Rain for twenty · balls bounce off a real text field, switch and button · the slider moves the field and its body follows · drag balls").font(.caption).color(.secondary)
+    }
+    HStack(spacing: 10) {
+        Button("Rain") { let more = map(range(20), i => ["id": "ball\(n + i + 1)", "x": 20 + ((n + i) * 47) % 360, "y": 4 + (i % 3) * 22]); n += 20; let all = balls + more; balls = slice(all, max(0, count(all) - 60), count(all)) }.id("walls.rain")
+        Button("Clear") { balls = [] }.id("walls.clear")
+        Text("Field position").font(.caption)
+        Slider(value: $shift).frame(width: 160).id("walls.shift")
+        Spacer()
+        Text("\(bounces) bounces off native views · \(count(balls)) balls").font(.caption).color(.secondary).monospaced("digits")
+    }
+    Physics(gravity: [0, 1300]) {
+        TextField("A real NSTextField", text: $name).frame(width: 180).offset(x: 20 + shift * 180, y: 120).body(.static, restitution: 0.4).id("wall.field")
+        HStack { Text("Native switch"); Spacer(); Toggle(isOn: $alerts) }.padding(h: 10, v: 6).frame(width: 190).background(.card).cornerRadius(10).offset(x: 30, y: 230).body(.static, restitution: 0.4).id("wall.switch")
+        Button(saved == 0 ? "A native button" : "Pressed \(saved)×") { saved += 1 }.padding(h: 14, v: 8).background(.accent).foreground("#ffffff").cornerRadius(10).offset(x: 230, y: 300).body(.static, restitution: 0.6).id("wall.button")
+        for b in balls key b.id {
+            Circle().fill(hsl((b.x * 3) % 360, 70, 55)).frame(width: 18, height: 18).offset(x: b.x, y: b.y).body(.dynamic, restitution: 0.55, drag: true).aboveNatives(true).id(b.id)
+        }
+    }.frame(width: 420, height: 400).background(.surface).cornerRadius(14).clip().id("walls.physics")
+}.padding(20)

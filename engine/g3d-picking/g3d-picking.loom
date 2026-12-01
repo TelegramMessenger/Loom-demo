@@ -1,0 +1,57 @@
+title "Loom3D: picking and hit tests"
+// on tap3d(id, x, y, z) is a ray through the click; g3d.raycast hits .body3d shapes; g3d.hit checks tagged boxes every tick
+import g3d
+
+state picked = "Click anything"
+state marks = []
+state n = 0
+state ray = nil
+state overlap = ""
+state sweepX = 0.0
+
+on tap3d(id, x, y, z) {
+    picked = id == "" ? "ground at \(fixed(x, 1)), \(fixed(z, 1))" : "\(id) at \(fixed(x, 1)), \(fixed(y, 1)), \(fixed(z, 1))"
+    n += 1
+    let all = marks + [["id": "m\(n)", "p": [x, y, z]]]
+    marks = slice(all, max(0, count(all) - 12), count(all))
+    ray = g3d.raycast(x, 6, z, x, -1, z)
+}
+
+on tick(dt) {
+    let p = g3d.position("sweeper")
+    if p != nil {
+        sweepX = p[0]
+        overlap = g3d.hit("sweeper", "crate", 0.05) ?? ""
+    }
+}
+
+VStack(spacing: 12, alignment: .leading) {
+    VStack(spacing: 2, alignment: .leading) {
+        Text("Picking and hit tests in 3D").font(.title)
+        Text("Click a shape or the ground: on tap3d names the node and the world point, a pin marks it · g3d.raycast drops a ray from above the click and reports the surface normal · the sweeping bar lights up crates it overlaps (g3d.hit)").font(.caption).color(.secondary)
+    }
+    HStack(spacing: 14) {
+        Text(picked).font(.headline).id("p3d.picked")
+        Text(ray == nil ? "ray: no body" : "ray hit \(ray.id == "" ? "?" : ray.id) normal \(fixed(ray.nx, 2)), \(fixed(ray.ny, 2)), \(fixed(ray.nz, 2))").font(.caption).color(.secondary).monospaced("digits")
+        Spacer()
+        Text(overlap == "" ? "bar: clear" : "bar overlaps \(overlap)").font(.caption).color(overlap == "" ? .secondary : .orange)
+        Button("Clear pins") { marks = []; ray = nil }.id("p3d.clear")
+    }
+    Scene3D(camera: .perspective(fov: 45, position: [0, 7, 9], target: [0, 0.5, 0]), background: "#f4efe6") {
+        Light(.ambient, intensity: 0.5)
+        Light(.directional, intensity: 0.85, direction: [-0.5, -1, -0.3])
+        Mesh(.plane).size([30, 1, 30]).color("#e2d6c2").body3d(.static).id("ground")
+        Mesh(.box).size([1.4, 1.4, 1.4]).position([-2.5, 0.7, -1]).rotation([0, 30, 0]).color("#e5484d").body3d(.static).tag("crate").id("red crate")
+        Mesh(.box).size([1, 2, 1]).position([0, 1, -1.8]).color(overlap == "blue tower" ? "#ffb020" : "#4c8bf5").body3d(.static).tag("crate").id("blue tower")
+        Mesh(.sphere).size(1.4).position([2.4, 0.7, -0.6]).material(.pbr("#34c759", roughness: 0.3)).body3d(.static).id("green ball")
+        Mesh(.cylinder).size([1, 0.8, 1]).position([1, 0.4, 1.6]).rotation([0, 0, 0]).color("#a259ff").body3d(.static).id("purple drum")
+        Mesh(.box).size([1.2, 0.6, 1.2]).position([-1.4, 0.3, 1.8]).rotation([0, -20, 0]).color(overlap == "low crate" ? "#ffb020" : "#ff9f43").body3d(.static).tag("crate").id("low crate")
+        Mesh(.box).size([0.2, 0.3, 6]).position([0, 0.15, 0]).color("#2b2f3a").move([1.4, 0, 0], wrap: [-4, 4]).castShadow(false).id("sweeper")
+        for m in marks key m.id {
+            Group {
+                Mesh(.cylinder).size([0.05, 0.6, 0.05]).position([0, 0.3, 0]).color("#2b2f3a")
+                Mesh(.sphere).size(0.18).position([0, 0.62, 0]).material(.unlit("#ff2d55"))
+            }.position(m.p)
+        }
+    }.frame(height: 400).fillWidth().cornerRadius(14).clip().id("p3d.scene")
+}.padding(20)

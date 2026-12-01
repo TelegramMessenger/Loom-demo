@@ -1,0 +1,51 @@
+title "Native + 3D: text and emoji on panels"
+// Panel3D(.layers) keeps real text layers (sharp, selectable, tappable); Panel3D(.texture) draws them into a lit, depth-tested quad
+import g3d
+
+state message = "Hello from 3D 👋"
+state emoji = ["🪐", "🌋", "🧊", "🍄", "🛰️", "🐙"]
+state taps = 0
+state turn = true
+state textured = true
+
+VStack(spacing: 12, alignment: .leading) {
+    VStack(spacing: 2, alignment: .leading) {
+        Text("Native text and emoji on 3D panels").font(.title)
+        Text("Type in the native field: the text updates on both panels · tap an emoji on the front panel · the right panel is a texture, lit and shadowed like a mesh").font(.caption).color(.secondary)
+    }
+    HStack(spacing: 10) {
+        TextField("Message", text: $message).frame(width: 260).id("panels.field")
+        Text("Turn")
+        Toggle(isOn: $turn).id("panels.turn")
+        Text("Texture panel")
+        Toggle(isOn: $textured).id("panels.textured")
+        Spacer()
+        Text("\(taps) emoji taps").font(.caption).color(.secondary).monospaced("digits")
+    }
+    Scene3D(camera: .perspective(fov: 48, position: [0, 2.4, 7], target: [0, 1.6, 0]), background: "#151a26") {
+        Light(.ambient, intensity: 0.5)
+        Light(.directional, intensity: 0.9, direction: [-0.3, -1, -0.6])
+        Mesh(.plane).size([30, 1, 30]).color("#283044")
+        Mesh(.sphere).size(0.8).position([0, 0.4, 1.2]).material(.pbr("#ff9f43", roughness: 0.3)).move([0.8, 0, 0], wrap: [-3, 3])
+        Panel3D(width: 3.2) {
+            VStack(spacing: 10) {
+                Text(message).font(size: 20, weight: .bold)
+                HStack(spacing: 6) {
+                    for e, i in emoji key i {
+                        Text(e).font(size: 26).padding(4).background("#ffffff14").cornerRadius(8).onTap { taps += 1 }.id("emoji\(i)")
+                    }
+                }
+                Text("Real layers: crisp at any angle").font(.caption).color(.secondary)
+            }.padding(16).frame(width: 300).background(.card).cornerRadius(18)
+        }.position([-1.6, 1.9, 0]).rotation([0, turn ? 18 : 0, 0]).animation(0.4).id("panel.layers")
+        if textured {
+            Panel3D(.texture, width: 2.6) {
+                VStack(spacing: 8) {
+                    Text("🧭").font(size: 44)
+                    Text(message).font(size: 18, weight: .semibold).color("#ffffff")
+                    Text("Texture mode: lit and depth-tested").font(.caption).color("#ffffffaa")
+                }.padding(14).frame(width: 240).background("#3a5bd9").cornerRadius(18)
+            }.position([1.9, 1.7, -0.4]).spin(turn ? [0, 25, 0] : [0, 0, 0]).id("panel.texture")
+        }
+    }.frame(height: 400).fillWidth().cornerRadius(14).clip().id("panels.scene")
+}.padding(20)

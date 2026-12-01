@@ -1,0 +1,10 @@
+let heading = "Messages"
+func displayTitle(text: string) -> string = trim(text)
+
+component DemoPanel(title = "Overview", prefix = "Total: ") {
+    VStack(spacing: 10, alignment: .leading) {
+        slot header { Text(title).font(size: 17).bold() }
+        content
+        slot footer(prefix) {}
+    }.padding(16).background(.card).cornerRadius(12).fillWidth()
+}

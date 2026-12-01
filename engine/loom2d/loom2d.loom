@@ -1,0 +1,53 @@
+title "Loom2D"
+import p2d
+
+state balls = [0, 1, 2, 3, 4]
+state next = 5
+state hits = 0
+state rests = 0
+state over = true
+state name = ""
+state alerts = true
+state drops = 0
+
+on collide(a, b, speed) { if speed > 300 { hits += 1 } }
+on settle() { rests += 1 }
+
+component Demo(title, note) {
+    VStack(spacing: 6, alignment: .leading) {
+        Text(title).font(.headline)
+        Text(note).font(.caption).color(.secondary)
+        VStack(spacing: 10, alignment: .leading) { content }.padding(14).background(.card).cornerRadius(14).fillWidth()
+    }
+}
+
+ScrollView {
+    VStack(spacing: 22, alignment: .leading) {
+        VStack(spacing: 4, alignment: .leading) {
+            Text("Loom2D").font(.largeTitle)
+            Text("Rigid-body physics on ordinary views: bodies, joints, drag, events and confetti").color(.secondary)
+        }
+
+        Demo(title: "A 2D scene", note: "Physics { } runs a Box2D-style world; drag the cards and balls, shake the box, throw confetti") {
+            HStack(spacing: 8) {
+                Button("Add ball") { balls = balls + [next]; next += 1 }.id("p2d.add")
+                Button("Shake") { p2d.shake(900) }.id("p2d.shake")
+                Button("Confetti") { p2d.confetti(120) }.id("p2d.confetti")
+                Button("Reset") { p2d.reset() }.id("p2d.reset")
+                Spacer()
+                Text("\(hits) hits · \(rests) rests").font(.caption).color(.secondary).monospaced("digits")
+            }
+            Physics(gravity: [0, 1400]) {
+                ZStack { Text("Drag me").font(.headline).color(.accentText) }.frame(width: 130, height: 60).background(.accent).cornerRadius(14).offset(x: 30, y: 10).rotation(-8).body(.dynamic, restitution: 0.3, drag: true).id("card")
+                ZStack { Text("Loom").font(.headline).color("#ffffff") }.frame(width: 100, height: 50).background(.purple).cornerRadius(12).offset(x: 220, y: 0).rotation(12).body(.dynamic, restitution: 0.4, drag: true).id("card2")
+                for b in balls key b {
+                    Circle().fill(hsl(b * 61 % 360, 70, 55)).frame(width: 30, height: 30).offset(x: 40 + (b * 53) % 300, y: 80).body(.dynamic, shape: .circle, restitution: 0.6, drag: true).id("ball\(b)")
+                }
+                Rect().fill(.secondary, opacity: 0.4).frame(width: 140, height: 10).cornerRadius(5).offset(x: 60, y: 190).rotation(10).body(.static).id("ramp")
+                Circle().fill(.orange, opacity: 0.7).frame(width: 40, height: 40).offset(x: 260, y: 170).body(.static).id("bumper")
+                Rect().fill(.green).frame(width: 90, height: 14).cornerRadius(7).offset(x: 200, y: 240).body(.dynamic).joint(to: "anchor", kind: .revolute, motor: 120, torque: 4000).id("paddle")
+                Circle().fill(.secondary).frame(width: 10, height: 10).offset(x: 240, y: 242).body(.static).id("anchor")
+            }.frame(height: 300).fillWidth().background(.surface).cornerRadius(12).clip().id("physics")
+        }
+    }.padding(20)
+}.background(.surface)

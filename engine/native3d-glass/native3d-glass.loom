@@ -1,0 +1,59 @@
+title "Native + 3D: glass over a live scene"
+// Core Animation views sit over the Metal layer, so glass() and backdrop() blur the live 3D frames underneath
+import g3d
+
+state speed = 1.0
+state blur = 24.0
+state hud = true
+state night = false
+state laps = 0
+
+func ring(i) = [cos(i * 0.5236) * 3.2, 0.6 + (i % 3) * 0.5, sin(i * 0.5236) * 3.2]
+
+VStack(spacing: 12, alignment: .leading) {
+    VStack(spacing: 2, alignment: .leading) {
+        Text("Glass and blur over live 3D").font(.title)
+        Text("The scene keeps moving under glass cards, a backdrop-blurred HUD and native controls · drag the sliders, flip the switches").font(.caption).color(.secondary)
+    }
+    ZStack(alignment: .topLeading) {
+        Scene3D(camera: .perspective(fov: 50, position: [0, 4.2, 8], target: [0, 1, 0]), background: night ? "#0a0d16" : "#8fb8e8", fog: [10, 26], fogColor: night ? "#0a0d16" : "#8fb8e8") {
+            Light(.ambient, intensity: night ? 0.25 : 0.55)
+            Light(.directional, intensity: night ? 0.3 : 0.9, direction: [-0.4, -1, -0.5])
+            Light(.point, color: "#ff6bd6", intensity: night ? 2 : 0.6, range: 6).position([0, 2, 0])
+            Mesh(.plane).size([40, 1, 40]).color(night ? "#1b2233" : "#cfe3c8")
+            for i in range(6) key i {
+                Mesh(.box).size(0.7).position(ring(i * 2)).material(.pbr(hsl(i * 60, 70, 58), roughness: 0.3, metalness: 0.3)).spin([0, 60 * speed, 40 * speed])
+                Mesh(.sphere).size(0.7).position(ring(i * 2 + 1)).material(.pbr(hsl(i * 60 + 30, 70, 58), roughness: 0.3, metalness: 0.3))
+            }
+            Group {
+                Mesh(.cylinder).size([0.5, 3, 0.5]).position([0, 1.5, 0]).material(.pbr("#e8edf5", roughness: 0.2, metalness: 0.9))
+                Mesh(.box).size([4.5, 0.12, 0.3]).position([0, 2.6, 0]).material(.pbr("#ffd36e", roughness: 0.3, metalness: 0.6))
+            }.spin([0, 45 * speed, 0])
+        }.frame(height: 440).fillWidth()
+        VStack(spacing: 10, alignment: .leading) {
+            HStack(spacing: 10) {
+                VStack(spacing: 2, alignment: .leading) {
+                    Text("Liquid glass").font(.headline)
+                    Text("glass(radius:) over Metal").font(.caption).color(.secondary)
+                }.padding(h: 14, v: 10).glass(radius: 16, interactive: true).id("glass.card")
+                HStack(spacing: 8) {
+                    Text("Night")
+                    Toggle(isOn: $night).id("glass.night")
+                }.padding(h: 12, v: 8).glass(radius: 16)
+            }
+            if hud {
+                VStack(spacing: 8, alignment: .leading) {
+                    Text("Backdrop HUD").font(.headline).color("#ffffff")
+                    Text("Spin speed \(fixed(speed, 1))×").font(.caption).color("#ffffff")
+                    Slider(value: $speed, min: 0, max: 4).frame(width: 200).id("glass.speed")
+                    Text("Blur radius \(round(blur))").font(.caption).color("#ffffff")
+                    Slider(value: $blur, min: 0, max: 60).frame(width: 200).id("glass.blur")
+                }.padding(14).backdrop(blur: blur, saturation: 1.8).background("#000000", opacity: 0.18).cornerRadius(16).transition(.fade).id("glass.hud")
+            }
+        }.padding(14)
+        HStack(spacing: 8) {
+            Text("HUD")
+            Toggle(isOn: $hud).id("glass.hudToggle")
+        }.padding(h: 12, v: 8).glass(radius: 16).offset(x: 14, y: 380)
+    }.cornerRadius(14).clip().fillWidth().id("glass.stage")
+}.padding(20)

@@ -1,0 +1,74 @@
+title "Native + 3D: object viewer"
+// The scene reads every value from state, so native controls change the camera, material and lights with no glue code
+import g3d
+
+voxels lantern(palette: ["k": "#3b2f2f", "y": "#ffcf5a", "o": "#ff9f43", "r": "#c4452c"], size: [5, 7, 5], data: """
+..... ..... ..k.. ..... .....
+..... .kkk. .kkk. .kkk. .....
+.kkk. kyyyk kyoyk kyyyk .kkk.
+.kyk. yyoyy yorry yyoyy .kyk.
+.kkk. kyyyk kyoyk kyyyk .kkk.
+..... .kkk. .kkk. .kkk. .....
+..... ..... ..k.. ..... .....
+""", scale: 0.3)
+
+state shape = 0
+state hue = 210.0
+state rough = 0.35
+state metal = 0.5
+state orbit = 30.0
+state height = 2.5
+state zoom = 6.0
+state spin = true
+state shadows = true
+state warm = true
+state name = "Specimen"
+state picked = ""
+
+on tap3d(id, x, y, z) { picked = id == "" ? "floor at \(fixed(x, 1)), \(fixed(z, 1))" : id }
+
+component Field(title, value) {
+    HStack { Text(title).font(.caption); Spacer(); Text(value).font(.caption).color(.secondary).monospaced("digits") }.frame(width: 250)
+}
+
+VStack(spacing: 12, alignment: .leading) {
+    VStack(spacing: 2, alignment: .leading) {
+        Text("3D object viewer with a native form").font(.title)
+        Text("Pick a shape, tune the PBR material, orbit and zoom the camera with sliders, flip lights and shadows · click the object to pick it").font(.caption).color(.secondary)
+    }
+    HStack(spacing: 16, alignment: .top) {
+        VStack(spacing: 6, alignment: .leading) {
+            Segments(titles: ["Box", "Sphere", "Can", "Voxel"], selected: shape, compact: true).frame(width: 250, height: 28).onChange { shape = newValue }.id("viewer.shape")
+            TextField("Name", text: $name).frame(width: 250).id("viewer.name")
+            Field(title: "Hue", value: "\(round(hue))°")
+            Slider(value: $hue, min: 0, max: 360).frame(width: 250).id("viewer.hue")
+            Field(title: "Roughness", value: fixed(rough, 2))
+            Slider(value: $rough).frame(width: 250).id("viewer.rough")
+            Field(title: "Metalness", value: fixed(metal, 2))
+            Slider(value: $metal).frame(width: 250).id("viewer.metal")
+            Field(title: "Orbit", value: "\(round(orbit))°")
+            Slider(value: $orbit, min: -180, max: 180).frame(width: 250).id("viewer.orbit")
+            Field(title: "Distance", value: fixed(zoom, 1))
+            Slider(value: $zoom, min: 3, max: 12).frame(width: 250).id("viewer.zoom")
+            HStack { Text("Turntable"); Spacer(); Toggle(isOn: $spin).id("viewer.spin") }.frame(width: 250)
+            HStack { Text("Shadows"); Spacer(); Toggle(isOn: $shadows).id("viewer.shadows") }.frame(width: 250)
+            HStack { Text("Warm key light"); Spacer(); Toggle(isOn: $warm).id("viewer.warm") }.frame(width: 250)
+            Text(picked == "" ? " " : "Picked: \(picked)").font(.caption).color(.secondary)
+        }
+        ZStack(alignment: .bottomLeading) {
+            Scene3D(camera: .perspective(fov: 40, position: [sin(orbit * 0.01745) * zoom, height, cos(orbit * 0.01745) * zoom], target: [0, 0.9, 0]), background: "#20242e", shadows: shadows) {
+                Light(.ambient, intensity: 0.4)
+                Light(.directional, color: warm ? "#ffe4c2" : "#d6e6ff", intensity: 1, direction: [-0.5, -1, -0.35])
+                Light(.point, color: hsl((hue + 180) % 360, 80, 60), intensity: 1.2, range: 5).position([2, 2.5, 1.5])
+                Mesh(.cylinder).size([5, 0.12, 5]).position([0, -0.06, 0]).material(.pbr("#3a4150", roughness: 0.9))
+                Group {
+                    if shape == 0 { Mesh(.box).size(1.4).position([0, 0.7, 0]).material(.pbr(hsl(hue, 65, 55), roughness: rough, metalness: metal)) }
+                    if shape == 1 { Mesh(.sphere).size(1.6).position([0, 0.8, 0]).material(.pbr(hsl(hue, 65, 55), roughness: rough, metalness: metal)) }
+                    if shape == 2 { Mesh(.cylinder).size([1.2, 1.8, 1.2]).position([0, 0.9, 0]).material(.pbr(hsl(hue, 65, 55), roughness: rough, metalness: metal)) }
+                    if shape == 3 { Voxels("lantern") }
+                }.spin(spin ? [0, 35, 0] : [0, 0, 0]).id(name == "" ? "object" : name)
+            }.frame(width: 400, height: 430).cornerRadius(14).clip().id("viewer.scene")
+            Text(name).font(.headline).color("#ffffff").padding(h: 12, v: 6).backdrop(blur: 16, saturation: 1.6).cornerRadius(10).padding(12)
+        }
+    }
+}.padding(20)

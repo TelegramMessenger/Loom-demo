@@ -1,0 +1,53 @@
+title "Loom2D: picking and hit tests"
+// p2d.pointQuery finds the body under a point, p2d.raycast the first body along a segment
+import p2d
+
+state picked = ""
+state px = 300
+state py = 120
+state hit = nil
+state probe = nil
+
+func laserEnd(h, x, y) = h == nil ? [x, y] : [h.x, h.y]
+
+on tap(x, y) { picked = p2d.pointQuery(x, y) ?? "" }
+on drag(id, x, y) {
+    px = x
+    py = y
+    let dx = x - 24
+    let dy = y - 200
+    let l = max(1, sqrt(dx * dx + dy * dy))
+    hit = p2d.raycast(24, 200, 24 + dx / l * 900, 200 + dy / l * 900)
+    probe = p2d.shapeCast(16, 24, 200, 24 + dx / l * 900, 200 + dy / l * 900)
+}
+
+VStack(spacing: 12, alignment: .leading) {
+    VStack(spacing: 2, alignment: .leading) {
+        Text("Picking and hit tests").font(.title)
+        Text("Click a shape to pick it with p2d.pointQuery · drag anywhere to aim the laser: p2d.raycast returns the first body, the hit point and the normal · the picked body grows by its own .scale, composed with the physics transform").font(.caption).color(.secondary)
+    }
+    HStack(spacing: 12) {
+        Text(picked == "" ? "Nothing picked" : "Picked \(picked)").font(.headline).id("pick.label")
+        Text(hit == nil ? "laser: no hit" : "laser: \(hit.id == "" ? "wall" : hit.id) at \(round(hit.x)), \(round(hit.y)) normal \(fixed(hit.nx, 2)), \(fixed(hit.ny, 2))").font(.caption).color(.secondary).monospaced("digits")
+        Text(probe == nil ? "ball: no hit" : "16 pt ball (p2d.shapeCast): \(probe.id == "" ? "wall" : probe.id) at \(round(probe.x)), \(round(probe.y))").font(.caption).color(.secondary).monospaced("digits")
+        Spacer()
+        Button("Shake") { p2d.shake(700) }.id("pick.shake")
+    }
+    Physics(gravity: [0, 900]) {
+        for i in range(9) key i {
+            let id = ["ruby", "jade", "amber", "cobalt", "pearl", "onyx", "coral", "lime", "plum"][i]
+            Rect().fill(hsl(i * 40, 65, picked == id ? 45 : 60)).frame(width: 46 + (i % 3) * 14, height: 46 - (i % 3) * 8).cornerRadius(i % 2 == 0 ? 8 : 23).offset(x: 110 + (i % 5) * 96, y: 40 + floor(i / 5) * 120).rotation(i * 17).scale(picked == id ? 1.15 : 1).animation(0.2).body(.dynamic, restitution: 0.3).id(id)
+        }
+        Rect().fill("#55607a").frame(width: 200, height: 14).cornerRadius(7).offset(x: 200, y: 300).rotation(-8).body(.static).id("ledge")
+        Circle().fill("#ff3b30").frame(width: 14, height: 14).offset(x: 17, y: 193)
+        let end = laserEnd(hit, px, py)
+        let lx = end[0] - 24
+        let ly = end[1] - 200
+        let len = sqrt(lx * lx + ly * ly)
+        Rect().fill("#ff3b30", opacity: 0.8).frame(width: max(1, len), height: 2).offset(x: 24 + lx / 2 - max(1, len) / 2, y: 199 + ly / 2).rotation(atan2(ly, lx) * 57.2958)
+        if hit != nil {
+            Circle().fill("#ffffff").stroke("#ff3b30", width: 2).frame(width: 10, height: 10).offset(x: hit.x - 5, y: hit.y - 5)
+            Rect().fill("#ff9f0a").frame(width: 24, height: 2).offset(x: hit.x + hit.nx * 12 - 12, y: hit.y + hit.ny * 12 - 1).rotation(atan2(hit.ny, hit.nx) * 57.2958)
+        }
+    }.frame(width: 600, height: 400).background(.surface).cornerRadius(14).clip().id("pick.physics")
+}.padding(20)

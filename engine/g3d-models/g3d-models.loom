@@ -1,0 +1,108 @@
+title "Loom3D: animated models"
+import g3d
+
+state clip = "walk"
+state looping = true
+state speed = 1.0
+state blend = 0.25
+state crowd = 0
+state sword = true
+state badge = true
+state steps = 0
+state lastEvent = "—"
+state yaw = 0.0
+
+on key(code, down) {
+    if down && code == "1" { clip = "idle"; looping = true }
+    if down && code == "2" { clip = "walk"; looping = true }
+    if down && code == "3" { clip = "run"; looping = true }
+    if down && (code == "4" || code == "space") { clip = "jump"; looping = false }
+    if down && (code == "left" || code == "a") { yaw -= 20 }
+    if down && (code == "right" || code == "d") { yaw += 20 }
+}
+
+on animationEvent(name) {
+    lastEvent = name
+    if name == "footstep_left" || name == "footstep_right" { steps += 1 }
+}
+
+VStack(spacing: 12, alignment: .leading) {
+    VStack(spacing: 2, alignment: .leading) {
+        Text("Animated 3D models").font(.title)
+        Text("GPU linear blend skinning from bounded XPC payloads · clip cross-fades, keyframe events, joint attachments and instanced crowds").font(.caption).color(.secondary)
+    }
+    HStack(spacing: 10) {
+        Button("Idle") { clip = "idle"; looping = true }.id("m3d.idle")
+        Button("Walk") { clip = "walk"; looping = true }.id("m3d.walk")
+        Button("Run") { clip = "run"; looping = true }.id("m3d.run")
+        Button("Jump") { clip = "jump"; looping = false }.id("m3d.jump")
+        Segments(titles: ["Solo", "12", "50"], selected: crowd, compact: true).frame(width: 180, height: 28).onChange { crowd = newValue }.id("m3d.crowd")
+        Spacer()
+        Text("Event: \(lastEvent) · \(steps) steps").font(.caption).color(.secondary).monospaced("digits").id("m3d.event")
+    }
+    HStack(spacing: 16) {
+        HStack(spacing: 6) {
+            Text("Speed \(fixed(speed, 1))x").font(.caption).monospaced("digits").frame(width: 74, alignment: .leading)
+            Slider(value: $speed, min: 0.2, max: 2.5, step: 0.1).frame(width: 120).id("m3d.speed")
+        }
+        HStack(spacing: 6) {
+            Text("Blend \(fixed(blend, 2))s").font(.caption).monospaced("digits").frame(width: 78, alignment: .leading)
+            Slider(value: $blend, min: 0.0, max: 0.6, step: 0.05).frame(width: 120).id("m3d.blend")
+        }
+        HStack(spacing: 6) { Text("Sword").font(.caption); Toggle(isOn: $sword).id("m3d.sword") }
+        HStack(spacing: 6) { Text("Head badge").font(.caption); Toggle(isOn: $badge).id("m3d.badge") }
+    }
+    Scene3D(
+        camera: crowd == 0
+            ? .perspective(fov: 42, position: [0, 2.2, 4.6], target: [0, 1.0, 0])
+            : (crowd == 1
+                ? .perspective(fov: 46, position: [0, 5.2, 8.8], target: [0, 0.9, 0])
+                : .perspective(fov: 48, position: [0, 10.5, 16.5], target: [0, 0.8, 0])),
+        background: "#141925",
+        fog: [18, 46],
+        fogColor: "#141925"
+    ) {
+        Light(.ambient, color: "#cfd8ff", intensity: 0.52)
+        Light(.directional, color: "#fff4e0", intensity: 0.92, direction: [-0.4, -1, -0.5])
+        Mesh(.plane).size([44, 1, 44]).color("#273244")
+        if crowd == 0 {
+            Model("hero.usdz") {
+                if sword {
+                    Group {
+                        Mesh(.box).size([0.07, 0.72, 0.04]).position([0, 0.36, 0.08]).material(.pbr("#d8e6ff", roughness: 0.25, metalness: 0.75))
+                        Mesh(.box).size([0.24, 0.05, 0.08]).position([0, 0.04, 0.08]).material(.pbr("#f5b841", roughness: 0.3, metalness: 0.6))
+                    }.rotation([65, 0, 0]).attach("rightHand")
+                }
+                if badge {
+                    Panel3D(.texture, width: 1.4, depth: .front) {
+                        HStack(spacing: 6) {
+                            Text(clip).font(size: 13, weight: "bold").color("#ffffff")
+                            Text("· \(steps)").font(size: 12).color("#9ecbff")
+                        }.padding(h: 8, v: 3).background("#0f1522cc").cornerRadius(7)
+                    }.position([0, 0.5, 0]).attach("head")
+                }
+            }
+            .rotation([0, yaw, 0])
+            .play(clip, loop: looping, blend: blend)
+            .speed(speed)
+            .id("hero")
+        } else {
+            let countN = crowd == 1 ? 12 : 50
+            let cols = crowd == 1 ? 4 : 10
+            let rows = crowd == 1 ? 3 : 5
+            for i in range(countN) key i {
+                let col = i % cols
+                let row = floor(i / cols)
+                let px = (col - (cols - 1) * 0.5) * 1.9
+                let pz = (row - (rows - 1) * 0.5) * 2.1
+                let c = i % 4 == 0 ? "run" : (i % 4 == 1 ? "walk" : (i % 4 == 2 ? "jump" : "idle"))
+                Model("hero.usdz")
+                    .position([px, 0, pz])
+                    .rotation([0, yaw + (i % 5) * 12 - 24, 0])
+                    .play(clip == "idle" ? c : clip, loop: true, blend: blend)
+                    .speed(speed * (0.85 + (i % 5) * 0.08))
+                    .id("char_\(i)")
+            }
+        }
+    }.frame(height: 390).fillWidth().cornerRadius(14).clip().id("m3d.scene")
+}.padding(20)

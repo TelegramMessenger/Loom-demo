@@ -1,0 +1,560 @@
+{
+  "format": 1,
+  "pages": [
+    {
+      "id": "layout",
+      "path": "engine/layout/layout.loom",
+      "section": "Basics",
+      "summary": "Stacks, Grid, LazyGrid reflow, List with sticky headers and swipe actions, ScrollView, Pager, Wrap",
+      "title": "Layout"
+    },
+    {
+      "id": "text",
+      "path": "engine/text/text.loom",
+      "section": "Basics",
+      "summary": "Spans, links, markdown, spoilers, custom emoji, quotes, selection, TextField, SearchField, CodeField, RichInput",
+      "title": "Text"
+    },
+    {
+      "id": "controls",
+      "path": "engine/controls/controls.loom",
+      "section": "Basics",
+      "summary": "Button, Switch, Slider and the knob slider, Segments, Date/Time/Color pickers, menus, tooltips, keyboard",
+      "title": "Controls"
+    },
+    {
+      "id": "charts",
+      "path": "engine/charts/charts.loom",
+      "section": "Basics",
+      "summary": "Native Loom charts: line, area, stacked, bars, percent-to-pie zoom, step detail zoom, currency axes, range selector, tooltips",
+      "title": "Charts"
+    },
+    {
+      "id": "visuals",
+      "path": "engine/visuals/visuals.loom",
+      "section": "Basics",
+      "summary": "Shapes, gradients, shadows, animated blur, glass and glassGroup, materials, particles, shaders, Waveform, charts",
+      "title": "Visuals"
+    },
+    {
+      "id": "motion",
+      "path": "engine/motion/motion.loom",
+      "section": "Basics",
+      "summary": "Transitions, springs, 3D flip, keyframes, matchedGeometry, reveal and content transitions",
+      "title": "Motion"
+    },
+    {
+      "id": "media",
+      "path": "engine/media/media.loom",
+      "section": "Basics",
+      "summary": "Image sources, Svg, Lottie, stickers, custom emoji and hosted video",
+      "title": "Media"
+    },
+    {
+      "id": "state",
+      "path": "engine/state/state.loom",
+      "section": "Basics",
+      "summary": "State, bindings, functions, lambdas, events, l10n, theming and accessibility",
+      "title": "State and logic"
+    },
+    {
+      "id": "storage",
+      "path": "engine/storage/storage.loom",
+      "section": "Basics",
+      "summary": "import store: a counter and notes kept in the document's own namespace, followed with store.watch",
+      "title": "Storage"
+    },
+    {
+      "id": "language",
+      "modules": [
+        {
+          "file": "language-components.loom",
+          "import": "./language-components.loom"
+        }
+      ],
+      "path": "engine/language/language.loom",
+      "section": "Basics",
+      "summary": "Build reusable views, transform records, and schedule actions.",
+      "title": "Loom Language"
+    },
+    {
+      "id": "async",
+      "path": "engine/async/async.loom",
+      "section": "Basics",
+      "summary": "await ui.confirm, simulated async fetch with Spinner, try/catch timeouts, exclusive actions and sequential loops",
+      "title": "Async & Await"
+    },
+    {
+      "id": "data-and-types",
+      "path": "engine/data-and-types/data-and-types.loom",
+      "section": "Basics",
+      "summary": "Decode a typed record, match an enum payload and format dates in a named time zone",
+      "title": "JSON, dates and types"
+    },
+    {
+      "id": "scoped-actions",
+      "path": "engine/scoped-actions/scoped-actions.loom",
+      "section": "Basics",
+      "summary": "Run or cancel an await group and inspect messages in the journal",
+      "title": "Parallel work and messages"
+    },
+    {
+      "id": "tools-inspect",
+      "path": "engine/tools-inspect/tools-inspect.loom",
+      "section": "Developer tools",
+      "summary": "Pick a styled element",
+      "title": "Properties"
+    },
+    {
+      "id": "tools-state",
+      "path": "engine/tools-state/tools-state.loom",
+      "section": "Developer tools",
+      "summary": "Edit a counter and a binding",
+      "title": "State"
+    },
+    {
+      "id": "tools-events",
+      "path": "engine/tools-events/tools-events.loom",
+      "section": "Developer tools",
+      "summary": "Emit an event from the preview",
+      "title": "Events"
+    },
+    {
+      "id": "tools-tree",
+      "path": "engine/tools-tree/tools-tree.loom",
+      "section": "Developer tools",
+      "summary": "Inspect nested and conditional nodes",
+      "title": "Element tree"
+    },
+    {
+      "id": "tools-journal",
+      "path": "engine/tools-journal/tools-journal.loom",
+      "section": "Developer tools",
+      "summary": "Trace a state write and event",
+      "title": "Journal"
+    },
+    {
+      "id": "tools-profile",
+      "path": "engine/tools-profile/tools-profile.loom",
+      "section": "Developer tools",
+      "summary": "Measure layout with 500 lazy rows",
+      "title": "Profile"
+    },
+    {
+      "id": "tools-preview",
+      "path": "engine/tools-preview/tools-preview.loom",
+      "section": "Developer tools",
+      "summary": "Try theme, locale, raster and overlays",
+      "title": "Preview settings"
+    },
+    {
+      "id": "tools-accessibility",
+      "path": "engine/tools-accessibility/tools-accessibility.loom",
+      "section": "Developer tools",
+      "summary": "Inspect explicit VoiceOver labels",
+      "title": "Accessibility"
+    },
+    {
+      "id": "tools-store",
+      "path": "engine/tools-store/tools-store.loom",
+      "section": "Developer tools",
+      "summary": "Write a value and watch its key",
+      "title": "Live store"
+    },
+    {
+      "id": "tools-sources",
+      "path": "engine/tools-sources/tools-sources.loom",
+      "section": "Developer tools",
+      "summary": "Restart a live clock subscription",
+      "title": "Sources & network"
+    },
+    {
+      "id": "tools-tasks",
+      "path": "engine/tools-tasks/tools-tasks.loom",
+      "section": "Developer tools",
+      "summary": "Schedule a timer and suspend a call",
+      "title": "Timers & async"
+    },
+    {
+      "id": "tools-bytecode",
+      "path": "engine/tools-bytecode/tools-bytecode.loom",
+      "section": "Developer tools",
+      "summary": "Read expression and action instructions",
+      "title": "Bytecode"
+    },
+    {
+      "id": "tools-diagnostics",
+      "path": "engine/tools-diagnostics/tools-diagnostics.loom",
+      "section": "Developer tools",
+      "summary": "Fix compiler-reported padding",
+      "title": "Diagnostics"
+    },
+    {
+      "id": "tools-snapshots",
+      "path": "engine/tools-snapshots/tools-snapshots.loom",
+      "section": "Developer tools",
+      "summary": "Compare a changed card against its golden",
+      "title": "Snapshots"
+    },
+    {
+      "id": "tools-replay",
+      "path": "engine/tools-replay/tools-replay.loom",
+      "section": "Developer tools",
+      "summary": "Record two increments and export a test",
+      "title": "Record & replay"
+    },
+    {
+      "id": "tools-agent",
+      "path": "engine/tools-agent/tools-agent.loom",
+      "section": "Developer tools",
+      "summary": "Call loom_docs and inspect JSON",
+      "title": "Agent console"
+    },
+    {
+      "id": "game-breaker",
+      "path": "engine/game-breaker/game-breaker.loom",
+      "section": "Games",
+      "summary": "2D brick breaker: bounce the comet off the paddle and break every shard. Click the game first; \u2190 \u2192 or drag, Space or click, R",
+      "title": "Shard Breaker"
+    },
+    {
+      "id": "game-platformer",
+      "path": "engine/game-platformer/game-platformer.loom",
+      "section": "Games",
+      "summary": "2D platformer: run, jump and light all nine lanterns over the lava. Click the game first; \u2190 \u2192 \u2191, Space, R",
+      "title": "Lantern Leap"
+    },
+    {
+      "id": "game-shooter",
+      "path": "engine/game-shooter/game-shooter.loom",
+      "section": "Games",
+      "summary": "2D top-down shooter: clear falling comets, sparks on every hit. Click the game first; arrows/WASD, hold Space, drag, R",
+      "title": "Comet Sweep"
+    },
+    {
+      "id": "game-tilt",
+      "path": "engine/game-tilt/game-tilt.loom",
+      "section": "Games",
+      "summary": "3D tilt maze: roll the steel ball home past the pits. Click the game first; arrows/WASD or click a spot, R",
+      "title": "Grotto Tilt"
+    },
+    {
+      "id": "game-stack",
+      "path": "engine/game-stack/game-stack.loom",
+      "section": "Games",
+      "summary": "3D physics stacking: drop sliding slabs onto a real tower. Click the game first; Space, \u2193 or click, R",
+      "title": "Slab Stacker"
+    },
+    {
+      "id": "game-glide",
+      "path": "engine/game-glide/game-glide.loom",
+      "section": "Games",
+      "summary": "3D fly-through with a follow camera: thread the lit gates, dodge the spires. Click the game first; arrows/WASD, R",
+      "title": "Canyon Glide"
+    },
+    {
+      "id": "game-message-finder",
+      "images": {
+        "demo.message-finder.mask": "engine/resources/message-finder-mask.png"
+      },
+      "path": "engine/game-message-finder/game-message-finder.loom",
+      "section": "Games",
+      "summary": "Search the message piles and watch a little courier retrieve the best match. Escape clears the search.",
+      "title": "Message Finder"
+    },
+    {
+      "id": "gamecore-loop",
+      "path": "engine/gamecore-loop/gamecore-loop.loom",
+      "section": "Game core",
+      "summary": "Fixed-step physics with interpolation, on fixedTick on game time, slow motion and pause; identical at 60 and 120 Hz.",
+      "title": "Game loop"
+    },
+    {
+      "id": "gamecore-layers",
+      "path": "engine/gamecore-layers/gamecore-layers.loom",
+      "section": "Game core",
+      "summary": "Named layers with collidesWith in 2D and 3D: ghosts pass through players, coins only sense the player, rays filter by layer.",
+      "title": "Collision layers"
+    },
+    {
+      "id": "gamecore-camera",
+      "path": "engine/gamecore-camera/gamecore-camera.loom",
+      "section": "Game core",
+      "summary": "Follow camera with smoothing, dead zone, look-ahead, level bounds and trauma shake, in 2D and 3D.",
+      "title": "Game camera"
+    },
+    {
+      "id": "gamecore-tilemap",
+      "path": "engine/gamecore-tilemap/gamecore-tilemap.loom",
+      "section": "Game core",
+      "summary": "ASCII and Tiled (.tmj JSON) maps from a pixel-art tileset: merged colliders, one-way platforms, triggers, chunked cached rendering and live tile edits.",
+      "title": "Tilemaps"
+    },
+    {
+      "id": "gamecore-sprites",
+      "path": "engine/gamecore-sprites/gamecore-sprites.loom",
+      "section": "Game core",
+      "summary": "Sprite sheets from a pixel atlas: named clips with fps, looping, next clips, frame events and flipping.",
+      "title": "Sprite animation"
+    },
+    {
+      "id": "gamecore-platformer",
+      "path": "engine/gamecore-platformer/gamecore-platformer.loom",
+      "section": "Game core",
+      "summary": "A .body(.platformer) hero on a tilemap: coyote time, jump buffer, variable jump height, slopes, one-way planks, a moving lift, spikes and coins.",
+      "title": "Platformer controller"
+    },
+    {
+      "id": "gamecore-pathfinding",
+      "path": "engine/gamecore-pathfinding/gamecore-pathfinding.loom",
+      "section": "Game core",
+      "summary": "p2d.path runs A* over a tilemap grid with diagonal moves, no corner cutting and line-of-sight smoothing.",
+      "title": "A* pathfinding"
+    },
+    {
+      "id": "gamecore-navmesh",
+      "path": "engine/gamecore-navmesh/gamecore-navmesh.loom",
+      "section": "Game core",
+      "summary": ".navmesh() turns the tops of boxes and planes into a navigation mesh; click to walk a character along g3d.navPath.",
+      "title": "3D navmesh"
+    },
+    {
+      "id": "loom2d",
+      "path": "engine/loom2d/loom2d.loom",
+      "section": "Loom2D",
+      "summary": "A physics scene: bodies, drag, joints, collisions, confetti",
+      "title": "Loom2D"
+    },
+    {
+      "id": "p2d-joints",
+      "path": "engine/p2d-joints/p2d-joints.loom",
+      "section": "Loom2D",
+      "summary": "Revolute motor, rope chain, revolute bridge, prismatic lift, weld, a rover on wheel joints. Click first; \u2190 \u2192 spin, Space kicks, slider lifts",
+      "title": "Joints and motors"
+    },
+    {
+      "id": "p2d-picking",
+      "path": "engine/p2d-picking/p2d-picking.loom",
+      "section": "Loom2D",
+      "summary": "p2d.pointQuery on click, p2d.raycast laser and p2d.shapeCast ball on drag with hit point and normal, hover on rotated bodies",
+      "title": "Picking and hit tests"
+    },
+    {
+      "id": "p2d-stress",
+      "path": "engine/p2d-stress/p2d-stress.loom",
+      "section": "Loom2D",
+      "summary": "Up to 2400 bodies with an fps readout; Drop, Shake",
+      "title": "Stress: many bodies"
+    },
+    {
+      "id": "physics-soft-bodies",
+      "path": "engine/physics-soft-bodies/physics-soft-bodies.loom",
+      "section": "Loom2D",
+      "summary": "Drag the rings into the chute and compare their compressibility.",
+      "title": "Soft bodies & jelly"
+    },
+    {
+      "id": "physics-ropes-cloth",
+      "path": "engine/physics-ropes-cloth/physics-ropes-cloth.loom",
+      "section": "Loom2D",
+      "summary": "Drag the chain and pull the pinned net apart.",
+      "title": "Ropes & cloth"
+    },
+    {
+      "id": "physics-fluids-particles",
+      "path": "engine/physics-fluids-particles/physics-fluids-particles.loom",
+      "section": "Loom2D",
+      "summary": "Drag droplets and grains through a split basin.",
+      "title": "Fluids & particles"
+    },
+    {
+      "id": "physics-joint-playground",
+      "path": "engine/physics-joint-playground/physics-joint-playground.loom",
+      "section": "Loom2D",
+      "summary": "Drag a pulley weight, stretch a spring, or turn coupled wheels.",
+      "title": "Joints playground"
+    },
+    {
+      "id": "physics-fields-buoyancy",
+      "path": "engine/physics-fields-buoyancy/physics-fields-buoyancy.loom",
+      "section": "Loom2D",
+      "summary": "Drag bodies between a buoyancy tank, an updraft, a vortex and a magnetic zone.",
+      "title": "Fields & buoyancy"
+    },
+    {
+      "id": "loom2d-native",
+      "path": "engine/loom2d-native/loom2d-native.loom",
+      "section": "Native + 2D",
+      "summary": "Bodies falling on native controls, drawn over or under them",
+      "title": "Loom2D + native views"
+    },
+    {
+      "id": "native2d-controls",
+      "path": "engine/native2d-controls/native2d-controls.loom",
+      "section": "Native + 2D",
+      "summary": "Sliders, switches, a text field and buttons change gravity, wind, colour, a motor and the clock live; drag bodies",
+      "title": "Native controls drive 2D"
+    },
+    {
+      "id": "native2d-walls",
+      "path": "engine/native2d-walls/native2d-walls.loom",
+      "section": "Native + 2D",
+      "summary": "Balls bounce off a real text field, switch and button; a slider moves the field and its body follows. Click to drop",
+      "title": "Native frames as walls"
+    },
+    {
+      "id": "loom3d",
+      "path": "engine/loom3d/loom3d.loom",
+      "section": "Loom3D",
+      "summary": "A Metal scene with terrain, meshes, voxels, lighting and picking",
+      "title": "Loom3D"
+    },
+    {
+      "id": "g3d-lighting",
+      "path": "engine/g3d-lighting/g3d-lighting.loom",
+      "section": "Loom3D",
+      "summary": "Sun azimuth and elevation, shadows, orbiting point lights, ambient and fog, all live",
+      "title": "Lighting and shadows"
+    },
+    {
+      "id": "g3d-materials",
+      "path": "engine/g3d-materials/g3d-materials.loom",
+      "section": "Loom3D",
+      "summary": "A PBR roughness \u00d7 metalness grid, unlit vs lambert vs PBR, live hue; click a sphere",
+      "title": "Materials"
+    },
+    {
+      "id": "g3d-models",
+      "path": "engine/g3d-models/g3d-models.loom",
+      "section": "Loom3D",
+      "summary": "GPU-skinned USDZ character with clip cross-fades, animation events, joint attachments, and instanced crowds",
+      "title": "Animated 3D models"
+    },
+    {
+      "id": "g3d-gltf",
+      "path": "engine/g3d-gltf/g3d-gltf.loom",
+      "section": "Loom3D",
+      "summary": "A glTF 2.0 binary robot: skin, node hierarchy, PBR materials, texture, morph target, LINEAR/STEP/CUBICSPLINE clips, cross-fades and layered .mix blending",
+      "title": "glTF characters"
+    },
+    {
+      "id": "g3d-joints",
+      "path": "engine/g3d-joints/g3d-joints.loom",
+      "section": "Loom3D",
+      "summary": "Hinge motor, slider lift, ball-joint chain, spring, fixed. Click first; \u2190 \u2192 \u2191 \u2193, Space, R",
+      "title": "Joints and motors in 3D"
+    },
+    {
+      "id": "g3d-picking",
+      "path": "engine/g3d-picking/g3d-picking.loom",
+      "section": "Loom3D",
+      "summary": "on tap3d pins, g3d.raycast normals, g3d.hit overlap of a sweeping bar",
+      "title": "Picking and hit tests in 3D"
+    },
+    {
+      "id": "g3d-camera",
+      "path": "engine/g3d-camera/g3d-camera.loom",
+      "section": "Loom3D",
+      "summary": "Perspective, ortho and follow cameras from state. Click first; \u2190 \u2192 orbit, \u2191 \u2193 tilt, Space cycles",
+      "title": "Camera controls"
+    },
+    {
+      "id": "g3d-stress",
+      "path": "engine/g3d-stress/g3d-stress.loom",
+      "section": "Loom3D",
+      "summary": "Up to 2000 rigid bodies or 10000 instanced spinning nodes, with an fps readout",
+      "title": "Stress: bodies and nodes"
+    },
+    {
+      "id": "physics-soft-cloth-3d",
+      "path": "engine/physics-soft-cloth-3d/physics-soft-cloth-3d.loom",
+      "section": "Loom3D",
+      "summary": "Drag the inflated mesh, pinned cloth, or rope.",
+      "title": "3D soft bodies & cloth"
+    },
+    {
+      "id": "physics-character-3d",
+      "path": "engine/physics-character-3d/physics-character-3d.loom",
+      "section": "Loom3D",
+      "summary": "Walk a capsule character over steps and ramps, jump, and ride a moving platform.",
+      "title": "3D character controller"
+    },
+    {
+      "id": "physics-vehicle-ragdoll-3d",
+      "path": "engine/physics-vehicle-ragdoll-3d/physics-vehicle-ragdoll-3d.loom",
+      "section": "Loom3D",
+      "summary": "Drive a four-wheel raycast vehicle with suspension, steering and brakes into hinge-and-ball ragdolls.",
+      "title": "Vehicle & ragdolls"
+    },
+    {
+      "id": "g3d-flight",
+      "path": "engine/g3d-flight/g3d-flight.loom",
+      "section": "Loom3D",
+      "summary": "A pigeon flies the post over a low-poly village: flapping, gliding, banking, stalls, gusts, an updraft, a chase camera and a perch on the roof, all written in Loom on the physics primitives.",
+      "title": "Flight"
+    },
+    {
+      "id": "loom3d-native",
+      "path": "engine/loom3d-native/loom3d-native.loom",
+      "section": "Native + 3D",
+      "summary": "Real controls on a 3D panel and a native field over the scene",
+      "title": "Loom3D + native views"
+    },
+    {
+      "id": "native3d-viewer",
+      "path": "engine/native3d-viewer/native3d-viewer.loom",
+      "section": "Native + 3D",
+      "summary": "A native form next to a 3D viewer: shape, PBR material, orbit and zoom camera, lights and shadows",
+      "title": "3D object viewer"
+    },
+    {
+      "id": "native3d-glass",
+      "path": "engine/native3d-glass/native3d-glass.loom",
+      "section": "Native + 3D",
+      "summary": "Liquid glass cards, a backdrop-blurred HUD and native controls over a moving Metal scene",
+      "title": "Glass over live 3D"
+    },
+    {
+      "id": "native3d-panels",
+      "path": "engine/native3d-panels/native3d-panels.loom",
+      "section": "Native + 3D",
+      "summary": "Panel3D layers and texture panels with live native text and tappable emoji; type in the field",
+      "title": "Text and emoji on 3D panels"
+    },
+    {
+      "id": "audio-effects",
+      "path": "engine/audio-effects/audio-effects.loom",
+      "section": "Audio",
+      "summary": "One-shot effects with volume, pan and pitch; a per-sound voice limit steals the oldest copy. Space plays a coin",
+      "title": "Sound effects"
+    },
+    {
+      "id": "audio-music",
+      "path": "engine/audio-music/audio-music.loom",
+      "section": "Audio",
+      "summary": "Looping music from state: pick a track and it crossfades; music, effects and master buses",
+      "title": "Music and crossfades"
+    },
+    {
+      "id": "audio-2d",
+      "path": "engine/audio-2d/audio-2d.loom",
+      "section": "Audio",
+      "summary": "Physics bodies carry sounds: collisions click where they happen, a buzzing body pans as you throw it, the listener follows the ear",
+      "title": "Positional sound in 2D"
+    },
+    {
+      "id": "audio-3d",
+      "path": "engine/audio-3d/audio-3d.loom",
+      "section": "Audio",
+      "summary": "Sound sources on Scene3D nodes, heard from the camera: an orbiting engine, a ticking beacon, HRTF or panning. Click first; \u2190 \u2192 orbit",
+      "title": "Positional sound in 3D"
+    },
+    {
+      "id": "audio-pause",
+      "path": "engine/audio-pause/audio-pause.loom",
+      "section": "Audio",
+      "summary": "Sounds and music pause where they are with the game loop and when the view is hidden. Click first; Space jumps, P pauses",
+      "title": "Pause with the game"
+    }
+  ]
+}

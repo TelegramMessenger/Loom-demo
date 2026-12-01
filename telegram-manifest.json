@@ -1,0 +1,180 @@
+{
+  "format": 1,
+  "pages": [
+    {
+      "id": "telegram-data",
+      "path": "telegram/demo.telegram.loom",
+      "section": "Telegram",
+      "summary": "Real-time chat messages, edits, reactions, live unread badge, window pagination, and store persistence",
+      "title": "Live Chat & Unread Badge"
+    },
+    {
+      "id": "telegram-day-calendar",
+      "path": "telegram/Pages/telegram.day-calendar.loom",
+      "section": "Telegram",
+      "summary": "Calendar day picker with timezone offset, pagination, read stats, album, translation, and summary",
+      "title": "Messages on a Day"
+    },
+    {
+      "id": "telegram-date-range-stats",
+      "path": "telegram/Pages/telegram.date-range-stats.loom",
+      "section": "Telegram",
+      "summary": "Messages per day plotted with native Loom line, bar, and pie charts plus live locations and sync checks",
+      "title": "Date-Range Stats & Charts"
+    },
+    {
+      "id": "telegram-search",
+      "path": "telegram/Pages/telegram.search.loom",
+      "section": "Telegram",
+      "summary": "Search with media/links/files/voice filters, scopes, hashtags, local chats, and cursor pagination",
+      "title": "Filtered Search"
+    },
+    {
+      "id": "telegram-inbox",
+      "path": "telegram/Pages/telegram.inbox.loom",
+      "section": "Telegram",
+      "summary": "Read-only unseen counters, pinned messages, unread mentions, unseen reactions, and unread chats",
+      "title": "Pinned, Mentions & Inbox"
+    },
+    {
+      "id": "telegram-folders",
+      "path": "telegram/Pages/telegram.folders.loom",
+      "section": "Telegram",
+      "summary": "Live folder tabs, chat predicates, cursor pagination, folder updates, and communities",
+      "title": "Folders & Filtered Chats"
+    },
+    {
+      "id": "telegram-profile-members",
+      "path": "telegram/Pages/telegram.profile-members.loom",
+      "section": "Telegram",
+      "summary": "Live peer info card, presence, photos, common chats, and role-filtered member search",
+      "title": "Peer Profile & Members"
+    },
+    {
+      "id": "telegram-media-gallery",
+      "path": "telegram/Pages/telegram.media-gallery.loom",
+      "section": "Telegram",
+      "summary": "LazyGrid shared media gallery per chat with category counts, albums, and pagination",
+      "title": "Shared Media Gallery"
+    },
+    {
+      "id": "telegram-forums",
+      "path": "telegram/Pages/telegram.forums.loom",
+      "section": "Telegram",
+      "summary": "Forum topics, pinned topics, topic search, paginated thread replies, boosts, and send-as peers",
+      "title": "Forum Topics & Threads"
+    },
+    {
+      "id": "telegram-channels-feed",
+      "path": "telegram/Pages/telegram.channels-feed.loom",
+      "section": "Telegram",
+      "summary": "Administered channels, recommendations, channel ID lookup, interests, and feed post search",
+      "title": "Channels & Feed Discovery"
+    },
+    {
+      "id": "telegram-stickers-search",
+      "path": "telegram/Pages/telegram.stickers-search.loom",
+      "section": "Telegram",
+      "summary": "Progressive sticker/emoji search, paginated GIF grid, emoji categories, and saved/recent shelves",
+      "title": "Sticker, Emoji & GIF Search"
+    },
+    {
+      "id": "telegram-sticker-packs",
+      "path": "telegram/Pages/telegram.sticker-packs.loom",
+      "section": "Telegram",
+      "summary": "Featured, owned, archived, installed, and remote sticker/emoji pack explorer",
+      "title": "Sticker & Emoji Packs"
+    },
+    {
+      "id": "telegram-sticker-tools",
+      "path": "telegram/Pages/telegram.sticker-tools.loom",
+      "section": "Telegram",
+      "summary": "Peer sticker/emoji packs, inline file resolution, pack-name validation, reactions, and message effects",
+      "title": "Peer Packs & Reactions"
+    },
+    {
+      "id": "telegram-stories",
+      "path": "telegram/Pages/telegram.stories.loom",
+      "section": "Telegram",
+      "summary": "Live story subscriptions, unseen rings, active/pinned/archive viewer lists, and exported story links",
+      "title": "Stories Viewer List"
+    },
+    {
+      "id": "telegram-story-uploads",
+      "path": "telegram/Pages/telegram.story-uploads.loom",
+      "section": "Telegram",
+      "summary": "Live pending story uploads, per-peer progress bars, completion events, and stable-ID lookup",
+      "title": "Story Upload Monitor"
+    },
+    {
+      "id": "telegram-gifts-stars",
+      "path": "telegram/Pages/telegram.gifts-stars.loom",
+      "section": "Telegram",
+      "summary": "Live Stars balance counter, Star Gift catalog grid, peer profile gifts, and collectible traits",
+      "title": "Gifts & Stars Balance"
+    },
+    {
+      "id": "telegram-calls",
+      "path": "telegram/Pages/telegram.calls.loom",
+      "section": "Telegram",
+      "summary": "All/missed call history with cursor pagination, live group call banner, and server clock",
+      "title": "Calls History"
+    },
+    {
+      "id": "telegram-saved-tags",
+      "path": "telegram/Pages/telegram.saved-tags.loom",
+      "section": "Telegram",
+      "summary": "Live Saved Messages reaction tags, tag distribution PieChart, filtered notes, and saved peers",
+      "title": "Saved Messages Tags"
+    },
+    {
+      "id": "telegram-admin-stats",
+      "path": "telegram/Pages/telegram.admin-stats.loom",
+      "section": "Telegram",
+      "summary": "canViewStats eligibility gate with channel, group, and message analytics plus native charts",
+      "title": "Admin Statistics"
+    },
+    {
+      "id": "telegram-link-resolver",
+      "path": "telegram/Pages/telegram.link-resolver.loom",
+      "section": "Telegram",
+      "summary": "Resolve t.me message links, export links, check usernames, search remote peers, and deep links",
+      "title": "Link & Username Resolver"
+    },
+    {
+      "id": "telegram-contacts-bots",
+      "path": "telegram/Pages/telegram.contacts-bots.loom",
+      "section": "Telegram",
+      "summary": "Live contact presence, close friends, top peers, bot commands, inline bots, and mini apps",
+      "title": "Contacts, Presence & Bots"
+    },
+    {
+      "id": "telegram-themes-locale",
+      "path": "telegram/Pages/telegram.themes-locale.loom",
+      "section": "Telegram",
+      "summary": "Chat themes, wallpapers, notification sounds, time zones, countries, and language packs",
+      "title": "Themes & Localization"
+    },
+    {
+      "id": "telegram-events-live",
+      "path": "telegram/Pages/telegram.events-live.loom",
+      "section": "Telegram",
+      "summary": "Typed, filtered, coalesced, hidden-chat-safe background and foreground event streams",
+      "title": "Live Event Streams"
+    },
+    {
+      "id": "telegram-power-analytics",
+      "path": "telegram/Pages/telegram.power-analytics.loom",
+      "section": "Telegram",
+      "summary": "Off-main message stats, BM25 ranked search, context windows, thread trees, pagination window, and link previews",
+      "title": "Power Analytics & Threads"
+    },
+    {
+      "id": "telegram-power-insights",
+      "path": "telegram/Pages/telegram.power-insights.loom",
+      "section": "Telegram",
+      "summary": "Who reacted, read receipts, peer similarity, collectible usernames, boosts, translation, and summarization",
+      "title": "Power Insights & AI"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+title "Loom3D: materials"
+// .material(.unlit | .lambert | .pbr(roughness:, metalness:)): a grid sweeps roughness left to right and metalness bottom to top
+import g3d
+
+state hue = 25.0
+state spin = true
+state picked = "Click a sphere"
+
+on tap3d(id, x, y, z) { if id != "" { picked = id } }
+
+VStack(spacing: 12, alignment: .leading) {
+    VStack(spacing: 2, alignment: .leading) {
+        Text("Materials").font(.title)
+        Text("PBR spheres: roughness grows to the right, metalness to the top · the front row compares unlit, lambert and PBR · drag the hue · click a sphere to read its values").font(.caption).color(.secondary)
+    }
+    HStack(spacing: 12) {
+        Text("Hue \(round(hue))°").font(.caption).monospaced("digits")
+        Slider(value: $hue, min: 0, max: 360).frame(width: 220).id("mat.hue")
+        Text("Spin lights")
+        Toggle(isOn: $spin).id("mat.spin")
+        Spacer()
+        Text(picked).font(.headline).id("mat.picked")
+    }
+    Scene3D(camera: .perspective(fov: 38, position: [0, 3.2, 11], target: [0, 2.1, 0]), background: "#1a1d24") {
+        Light(.ambient, intensity: 0.35)
+        Light(.directional, intensity: 0.9, direction: [-0.4, -0.8, -0.6])
+        Group {
+            Light(.point, color: "#ffffff", intensity: 1.6, range: 9).position([4, 4, 3])
+            Light(.point, color: "#7fb2ff", intensity: 1.2, range: 9).position([-4, 2, 3])
+        }.spin(spin ? [0, 30, 0] : [0, 0, 0])
+        Mesh(.plane).size([30, 1, 30]).color("#2a2e38")
+        for r in range(5) key r {
+            for m in range(4) key m {
+                Mesh(.sphere).size(0.85).position([-3 + r * 1.5, 1.2 + m * 1.05, -1]).material(.pbr(hsl(hue, 70, 55), roughness: 0.05 + r * 0.22, metalness: m / 3)).id("roughness \(fixed(0.05 + r * 0.22, 2)) · metalness \(fixed(m / 3, 2))")
+            }
+        }
+        Mesh(.sphere).size(0.8).position([-1.5, 0.4, 1.2]).material(.unlit(hsl(hue, 70, 55))).id("unlit")
+        Mesh(.sphere).size(0.8).position([0, 0.4, 1.2]).material(.lambert(hsl(hue, 70, 55))).id("lambert")
+        Mesh(.sphere).size(0.8).position([1.5, 0.4, 1.2]).material(.pbr(hsl(hue, 70, 55), roughness: 0.25, metalness: 0.9)).id("pbr metal")
+    }.frame(height: 400).fillWidth().cornerRadius(14).clip().id("mat.scene")
+}.padding(20)
