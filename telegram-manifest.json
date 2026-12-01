@@ -103,7 +103,7 @@
       "id": "telegram-story-uploads",
       "path": "telegram/Pages/telegram.story-uploads.loom",
       "section": "Telegram",
-      "summary": "Live pending story uploads, per-peer progress bars, completion events, and stable-ID lookup",
+      "summary": "Select actual uploads from the live queue to inspect progress, completion events, and stable-ID lookup",
       "title": "Story Upload Monitor"
     },
     {

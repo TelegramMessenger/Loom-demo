@@ -1,0 +1,22 @@
+test "upload details wait for an available upload and use its stable ID" {
+    expect(element("uploads-empty").exists)
+    expect(!element("upload-bar").exists && !element("upload-error").exists)
+    advance(20)
+    expect(state("stableId") == 42)
+    expectCall("telegram.stories.uploadProgress", args: [42])
+    expect(element("upload-progress-percent").text == "25%")
+}
+
+test "selecting a queued upload follows its progress and retains the selection after dequeue" {
+    advance(20)
+    tap("pending-upload-91")
+    expectCall("telegram.stories.uploadProgress", args: [91])
+    expect(element("upload-progress-percent").text == "75%")
+    expectCall("telegram.stories.pendingId", args: [state("selectedPeer"), 91])
+    tap("pending-upload-91")
+    expectCall("telegram.stories.uploadProgress", args: [91])
+    advance(40)
+    expect(!element("pending-upload-91").exists)
+    expect(state("stableId") == 91)
+    expect(!element("upload-bar").exists && element("upload-server-id").exists)
+}
