@@ -1,0 +1,40 @@
+test "an unread update preserves the open topic and its reply page" {
+    tap("topic-100")
+    tap("thread-load-more")
+    expect(state("threadCursor") == "fixture-reply-cursor")
+    advance(25)
+    expect(state("threadId") == "100" && state("threadCursor") == "fixture-reply-cursor")
+    advance(25)
+    expect(state("threadId") == "100" && state("threadCursor") == "fixture-reply-cursor")
+    expectCall("telegram.messages.thread", args: [state("selected"), "100", 20, "fixture-reply-cursor"])
+    expectCall("telegram.messages.thread", args: [state("selected"), "99", 20, "fixture-reply-cursor"], count: 0)
+}
+
+test "removing the open topic selects the first remaining topic from page one" {
+    tap("topic-100")
+    tap("thread-load-more")
+    advance(100)
+    expect(state("threadId") == "99" && state("threadCursor") == nil)
+    expectCall("telegram.messages.thread", args: [state("selected"), "99", 20, nil], count: 2)
+    expectCall("telegram.messages.thread", args: [state("selected"), "99", 20, "fixture-reply-cursor"], count: 0)
+}
+
+test "empty topics hide replies until a new topic appears" {
+    tap("thread-load-more")
+    expect(state("threadCursor") == "fixture-reply-cursor")
+    advance(150)
+    expect(element("threads-empty").exists && !element("thread-load-more").exists)
+    expect(state("threadCursor") == nil)
+    advance(50)
+    expect(element("thread-load-more").exists && state("threadId") == "101" && state("threadCursor") == nil)
+}
+
+test "switching to another forum discards the previous reply cursor" {
+    scenario("forum-change")
+    tap("topic-100")
+    tap("thread-load-more")
+    advance(20)
+    expect(state("threadCursor") == nil)
+    expectCall("telegram.messages.thread", args: ["fixture-forum", "100", 20, nil])
+    expectCall("telegram.messages.thread", args: ["fixture-forum", "100", 20, "fixture-reply-cursor"], count: 0)
+}
