@@ -1,0 +1,48 @@
+test "releasing a previous direction keeps the newer direction active" {
+    handle("key", args: ["w", true])
+    handle("key", args: ["s", true])
+    handle("key", args: ["w", false])
+    expectCall("g3d.drive", args: ["car", -0.6, 0, 0], count: 2)
+    handle("key", args: ["s", false])
+    expectCall("g3d.drive", args: ["car", 0, 0, 0])
+}
+
+test "releasing the active direction resumes the direction still held" {
+    handle("key", args: ["left", true])
+    handle("key", args: ["d", true])
+    handle("key", args: ["d", false])
+    expectCall("g3d.drive", args: ["car", 0, -1, 0], count: 2)
+}
+
+test "releasing an alias leaves the other key held" {
+    handle("key", args: ["up", true])
+    handle("key", args: ["w", true])
+    handle("key", args: ["up", false])
+    expectCall("g3d.drive", args: ["car", 1, 0, 0], count: 3)
+}
+
+test "unrelated keys and repeats leave the current controls alone" {
+    handle("key", args: ["w", true])
+    handle("key", args: ["s", true])
+    handle("key", args: ["w", true])
+    handle("key", args: ["r", true])
+    expectCall("g3d.drive", count: 2)
+    expectCall("g3d.drive", args: ["car", -0.6, 0, 0])
+}
+
+test "the brake preserves throttle and steering while held" {
+    handle("key", args: ["up", true])
+    handle("key", args: ["d", true])
+    handle("key", args: ["space", true])
+    expectCall("g3d.drive", args: ["car", 1, 1, 1])
+    handle("key", args: ["space", false])
+    expectCall("g3d.drive", args: ["car", 1, 1, 0], count: 2)
+}
+
+test "reset clears the held directions" {
+    handle("key", args: ["right", true])
+    tap("vehicle.reset")
+    expectCall("g3d.reset")
+    handle("key", args: ["w", true])
+    expectCall("g3d.drive", args: ["car", 1, 0, 0])
+}

@@ -1,8 +1,9 @@
 import g3d
-state throttle = 0
-state steer = 0
-state brake = 0
+state pressed = []
 state speed = 0
+
+let throttleKeys = ["up", "w", "down", "s"]
+let steeringKeys = ["left", "a", "right", "d"]
 
 component Hinge(id, size, at, to, pin, lower, upper, color) {
     Mesh(.box).size(size).position(at).color(color).body3d(.dynamic, friction: 0.8)
@@ -28,23 +29,27 @@ component Ragdoll(id, x = 0, z = 0, y = 0, color = "#ffcc66") {
 }
 
 on key(code, down) {
-    if code == "up" || code == "w" { throttle = down ? 1 : 0 }
-    if code == "down" || code == "s" { throttle = down ? -0.6 : 0 }
-    if code == "left" || code == "a" { steer = down ? -1 : 0 }
-    if code == "right" || code == "d" { steer = down ? 1 : 0 }
-    if code == "space" { brake = down ? 1 : 0 }
-    g3d.drive("car", throttle, steer, brake)
+    let drivesVehicle = code == "space" || contains(throttleKeys, code) || contains(steeringKeys, code)
+    if drivesVehicle && contains(pressed, code) != down {
+        pressed = down ? pressed + [code] : filter(pressed, key => key != code)
+        let throttleKey = last(filter(pressed, key => contains(throttleKeys, key)))
+        let steeringKey = last(filter(pressed, key => contains(steeringKeys, key)))
+        let throttle = throttleKey == nil ? 0 : (throttleKey == "up" || throttleKey == "w" ? 1 : -0.6)
+        let steer = steeringKey == nil ? 0 : (steeringKey == "left" || steeringKey == "a" ? -1 : 1)
+        let brake = contains(pressed, "space") ? 1 : 0
+        g3d.drive("car", throttle, steer, brake)
+    }
 }
 on tick(dt) { speed = g3d.vehicle("car")?.speed ?? 0 }
 
 VStack(spacing: 10, alignment: .leading) {
     Text("Vehicle & ragdolls").font(.title)
-    Text("Click the scene: arrows or WASD drive, Space brakes. Speed \(fixed(speed, 1)) m/s").font(.caption).color(.secondary).monospaced("digits")
+    Text("Click the scene. Arrows or WASD drive, Space brakes. The last direction held on each axis takes priority. Speed \(fixed(speed, 1)) m/s").font(.caption).color(.secondary).monospaced("digits")
     HStack(spacing: 8) {
         Button("Drive") { g3d.drive("car", 1, 0) }
         Button("Turn") { g3d.drive("car", 0.7, 1) }
         Button("Brake") { g3d.drive("car", 0, 0, 1) }
-        Button("Reset") { g3d.reset() }
+        Button("Reset") { pressed = []; g3d.reset() }.id("vehicle.reset")
     }
     Scene3D(camera: .follow("car", offset: [0, 7, 10], smoothing: 0.25), background: "#182234") {
         Light(.ambient, intensity: 0.5)
