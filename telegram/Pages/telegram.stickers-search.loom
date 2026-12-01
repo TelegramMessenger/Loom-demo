@@ -61,7 +61,9 @@ ScrollView {
         }
 
         PanelBox(heading: "Search Query", note: "Installed packs: \(installedPacks != "__loading__" && installedPacks != nil ? count(installedPacks) : 0)") {
-            SearchField("Search stickers, emoji, or GIFs", text: $query).id("sticker-query")
+            SearchField("Search stickers, emoji, or GIFs", text: $query)
+                .onChange { gifCursor = nil }
+                .id("sticker-query")
             if categories != "__loading__" && categories != nil && count(categories.groups ?? []) > 0 {
                 ScrollView(.horizontal) {
                     HStack(spacing: 6) {

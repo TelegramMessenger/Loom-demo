@@ -7,5 +7,19 @@
     },
     "telegram.stickers.search": {"value": {"items": []}},
     "telegram.search.gifs": {"value": {"items": []}}
+  },
+  "scenarios": {
+    "paged-search": {
+      "libraries": {
+        "telegram.search.gifs": {
+          "sequence": [
+            {"value": {"items": [{"id": "fixture-cat-1"}], "nextCursor": "fixture-cat-next"}},
+            {"value": {"items": [{"id": "fixture-cat-2"}]}},
+            {"value": {"items": [{"id": "fixture-cats-1"}], "nextCursor": "fixture-cats-next"}},
+            {"value": {"items": [{"id": "fixture-cats-2"}]}}
+          ]
+        }
+      }
+    }
   }
 }
