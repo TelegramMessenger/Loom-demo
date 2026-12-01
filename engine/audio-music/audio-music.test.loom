@@ -1,0 +1,24 @@
+test "Music 2 crossfade updates the selected track and survives pause" {
+    expect(element("music.status").text == "Playing builtin:music1")
+    tap("music.imperative")
+    expectCall("audio.music", args: ["builtin:music2", 3])
+    expect(state("track") == 2)
+    expect(element("music.status").text == "Playing builtin:music2")
+    tap("music.pause")
+    expect(element("music.status").text == "Playing builtin:music2 (paused)")
+    tap("music.pause")
+    expect(element("music.status").text == "Playing builtin:music2")
+    expectCall("audio.music")
+}
+
+test "Music 2 can be selected while paused with music off" {
+    select("music.track", 0)
+    tap("music.pause")
+    expect(element("music.status").text == "Silence")
+    tap("music.imperative")
+    expectCall("audio.music", args: ["builtin:music2", 3])
+    expect(state("track") == 2)
+    expect(element("music.status").text == "Playing builtin:music2 (paused)")
+    tap("music.pause")
+    expect(element("music.status").text == "Playing builtin:music2")
+}
