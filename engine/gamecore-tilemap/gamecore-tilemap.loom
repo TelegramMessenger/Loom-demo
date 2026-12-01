@@ -25,7 +25,7 @@ spritesheet hero(image: "heroArt", frame: 8, clips: [
     "fall": ["frames": [5]],
     "wave": ["frames": [0, 4, 0, 4], "fps": 6, "loop": false, "next": "idle", "events": ["3": "waved"]]
 ])
-tilemap level(tileset: "tiles", tile: 8, legend: ["#": 0, "%": 1, "=": 2, "/": 3, "(": 4, "^": 5, "c": 6], collision: ["#": .solid, "%": .solid, "=": .oneWay, "/": .slopeRight, "(": .slopeLeft], triggers: ["^": "spikes"], markers: ["@": "spawn"], data: """
+tilemap level(tileset: "tiles", tile: 8, legend: ["#": 0, "%": 1, "=": 2, "/": 3, "(": 4, "^": 5, "c": 6, "s": 7], collision: ["#": .solid, "%": .solid, "=": .oneWay, "/": .slopeRight, "(": .slopeLeft, "s": .solid], triggers: ["^": "spikes"], markers: ["@": "spawn"], data: """
 ...............................................................
 ...............................................................
 ...............................................................
@@ -43,10 +43,12 @@ title "Tilemaps"
 import p2d
 state dig = true
 state tiled = false
-state balls = [0, 1, 2]
+state balls = [["id": 0], ["id": 1], ["id": 2]]
 state next = 3
 state spiked = 0
 state info = ""
+
+func mapWidth(tiled) = tiled ? 288 : 1008
 
 tilemap castle(tiled: """
 {"width": 12, "height": 6, "tilewidth": 8, "tileheight": 8, "orientation": "orthogonal",
@@ -64,6 +66,12 @@ tilemap castle(tiled: """
    {"type": "objectgroup", "name": "spawns", "objects": [{"id": 1, "name": "drop", "type": "spawn", "x": 40, "y": 8, "width": 8, "height": 8}]}]}
 """)
 
+on resetBalls() {
+    balls = [["id": 0], ["id": 1], ["id": 2]]
+    next = 3
+    p2d.reset()
+}
+
 on sensor(zone, other) { if zone == "spikes" { spiked += 1 } }
 on tap(x, y) {
     if dig {
@@ -71,29 +79,33 @@ on tap(x, y) {
         p2d.setTile(x, y, t == 0 ? 8 : 0)
         info = "tile \(t) → \(t == 0 ? 8 : 0) at \(floor(x)), \(floor(y))"
     } else {
-        balls = balls + [next]
+        let edge = tiled ? 31 : 7
+        let dropX = max(edge, min(mapWidth(tiled) - edge, x))
+        balls.append(["id": next, "x": dropX])
         next += 1
     }
 }
 
 VStack(spacing: 12, alignment: .leading) {
     Text("Tilemaps").font(.title)
-    Text("The level is ASCII rows over a pixel-art tileset: grass and dirt merge into a few box colliders per 16×16 chunk, planks are one-way, slopes are polygons and spikes are triggers. Click to dig or build (setTile rebuilds one chunk), or switch to dropping balls. The second map is imported from Tiled JSON: stone walls, a one-way shelf and polygon slopes.").font(.caption).color(.secondary)
+    Text("The level is ASCII rows over a pixel-art tileset: grass and dirt merge into a few box colliders per 16×16 chunk, planks are one-way, slopes are polygons and spikes are triggers. Click to dig or build solid stone (setTile rebuilds one chunk), or switch modes to drop balls above the clicked column. The second map is imported from Tiled JSON: stone walls, a one-way shelf and polygon slopes.").font(.caption).color(.secondary)
     HStack(spacing: 8) {
         Button(dig ? "Click digs" : "Click drops balls") { dig = !dig }.id("tilemap.mode")
-        Button("Reset balls") { balls = [0, 1, 2]; p2d.reset() }.id("tilemap.reset")
-        Button(tiled ? "Show the ASCII level" : "Show the Tiled import") { tiled = !tiled; balls = [0, 1, 2]; p2d.reset() }.id("tilemap.source")
+        Button("Reset balls") { emit("resetBalls") }.id("tilemap.reset")
+        Button(tiled ? "Show the ASCII level" : "Show the Tiled import") { tiled = !tiled; emit("resetBalls") }.id("tilemap.source")
         Spacer()
         Text("\(info) · spikes hit \(spiked)").font(.caption).color(.secondary)
     }
-    Physics(gravity: [0, 900], bounds: false, world: tiled ? [288, 144] : [1008, 192], camera: .follow("ball0", smoothing: 0.3)) {
+    Physics(gravity: [0, 900], bounds: false, world: [mapWidth(tiled), tiled ? 144 : 192], camera: .follow("ball0", smoothing: 0.3)) {
         if tiled {
             Tilemap("castle", scale: 3)
         } else {
             Tilemap("level", scale: 2)
         }
-        for b in balls key b {
-            Circle().fill(hsl(b * 53 % 360, 75, 60)).frame(width: 14, height: 14).offset(x: tiled ? 40 + b * 70 : 40 + (b * 97) % 900, y: 0).body(.dynamic, shape: .circle, restitution: 0.3).id("ball\(b)")
+        for ball in balls key ball.id {
+            let startX = ball.x ?? (47 + ball.id * (tiled ? 70 : 97))
+            Circle().fill(hsl(ball.id * 53 % 360, 75, 60)).frame(width: 14, height: 14)
+                .offset(x: startX - 7, y: 0).body(.dynamic, shape: .circle, restitution: 0.3).id("ball\(ball.id)")
         }
     }.frame(height: 192).fillWidth().background(tiled ? "#2c3442" : "#9fd8ff").cornerRadius(12).clip().id("tilemap.physics")
 }.padding(16)
