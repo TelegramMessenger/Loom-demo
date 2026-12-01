@@ -6,6 +6,7 @@ state ledges = [["id": "g0", "x": 0, "y": 400, "w": 150], ["id": "g1", "x": 250,
 state all = [["id": "c0", "x": 75, "y": 302], ["id": "c1", "x": 330, "y": 298], ["id": "c2", "x": 210, "y": 230], ["id": "c3", "x": 345, "y": 166], ["id": "c4", "x": 75, "y": 170], ["id": "c5", "x": 190, "y": 102], ["id": "c6", "x": 345, "y": 51], ["id": "c7", "x": 55, "y": 55], ["id": "c8", "x": 200, "y": 349]]
 state lanterns = [["id": "c0", "x": 75, "y": 302], ["id": "c1", "x": 330, "y": 298], ["id": "c2", "x": 210, "y": 230], ["id": "c3", "x": 345, "y": 166], ["id": "c4", "x": 75, "y": 170], ["id": "c5", "x": 190, "y": 102], ["id": "c6", "x": 345, "y": 51], ["id": "c7", "x": 55, "y": 55], ["id": "c8", "x": 200, "y": 349]]
 state run = 0
+state clickJumpDirection = 0
 state grounded = false
 state carry = 0
 state moverV = 70
@@ -16,8 +17,14 @@ state falls = 0
 state done = false
 
 on key(code, down) {
-    if code == "left" || code == "a" { run = down ? -1 : (run < 0 ? 0 : run) }
-    if code == "right" || code == "d" { run = down ? 1 : (run > 0 ? 0 : run) }
+    if code == "left" || code == "a" {
+        clickJumpDirection = 0
+        run = down ? -1 : (run < 0 ? 0 : run)
+    }
+    if code == "right" || code == "d" {
+        clickJumpDirection = 0
+        run = down ? 1 : (run > 0 ? 0 : run)
+    }
     if code == "up" || code == "w" || code == "space" {
         let h = p2d.body("hero")
         if h != nil {
@@ -25,14 +32,31 @@ on key(code, down) {
             if !down && h.vy < -320 { p2d.velocity("hero", h.vx, -320) }
         }
     }
-    if down && code == "r" { lanterns = all; time = 0.0; falls = 0; done = false; run = 0; p2d.reset() }
+    if down && code == "r" { emit("restart") }
+}
+
+on restart() {
+    lanterns = all
+    time = 0.0
+    falls = 0
+    done = false
+    run = 0
+    clickJumpDirection = 0
+    p2d.reset()
 }
 
 on tap(x, y) {
     let h = p2d.body("hero")
-    if h != nil && grounded { p2d.velocity("hero", x < h.x ? -230 : 230, -760); grounded = false }
+    if h != nil && grounded {
+        clickJumpDirection = run == 0 ? (x < h.x ? -1 : 1) : 0
+        p2d.velocity("hero", (run + clickJumpDirection) * 230, -760)
+        grounded = false
+    }
 }
-on drag(id, x, y) { run = x < hx - 12 ? -1 : (x > hx + 12 ? 1 : 0) }
+on drag(id, x, y) {
+    clickJumpDirection = 0
+    run = x < hx - 12 ? -1 : (x > hx + 12 ? 1 : 0)
+}
 on drop(id, x, y, vx, vy) { run = 0 }
 
 on tick(dt) {
@@ -49,12 +73,18 @@ on tick(dt) {
         let ground = p2d.raycast(h.x - 9, h.y, h.x - 9, h.y + 19) ?? p2d.raycast(h.x + 9, h.y, h.x + 9, h.y + 19)
         grounded = ground != nil && h.vy > -50
         carry = ground != nil && ground.id == "mover" ? moverV : 0
-        p2d.velocity("hero", run * 230 + carry, h.vy)
+        if grounded { clickJumpDirection = 0 }
+        p2d.velocity("hero", (run + clickJumpDirection) * 230 + carry, h.vy)
     }
 }
 
 on sensor(s, o) {
-    if o == "hero" && s == "lava" { falls += 1; p2d.place("hero", 40, 380); p2d.velocity("hero", 0, 0) }
+    if o == "hero" && s == "lava" {
+        falls += 1
+        clickJumpDirection = 0
+        p2d.place("hero", 40, 380)
+        p2d.velocity("hero", 0, 0)
+    }
     if o == "hero" && substring(s, 0, 1) == "c" {
         let c = first(lanterns, l => l.id == s)
         if c != nil {
@@ -76,7 +106,7 @@ VStack(spacing: 10, alignment: .leading) {
             Text("\(9 - count(lanterns)) / 9").font(size: 22, weight: "bold").monospaced("digits").id("leap.score")
             Text("\(fixed(time, 1)) s · \(falls) falls\(best > 0 ? " · best \(best) s" : "")").font(.caption).color(.secondary).monospaced("digits")
         }
-        Button("Restart") { lanterns = all; time = 0.0; falls = 0; done = false; run = 0; p2d.reset() }.id("leap.restart")
+        Button("Restart") { emit("restart") }.id("leap.restart")
     }
     Physics(gravity: [0, 1900], bounds: true) {
         Rect().fill("#ff6b3d").frame(width: 100, height: 14).offset(x: 150, y: 426).body(.static, sensor: true).id("lava")
