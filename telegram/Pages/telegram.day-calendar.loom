@@ -89,12 +89,15 @@ ScrollView {
                                 .color(active ? .accentText : .text)
                                 .cornerRadius(12)
                                 .onTap {
-                                    selected = chat.peerId
-                                    cursor = nil
-                                    targetMessageId = nil
-                                    dayPage = "__loading__"
-                                    store.set("telegram.demo.peerId", chat.peerId)
+                                    if !active || cursor != nil {
+                                        selected = chat.peerId
+                                        cursor = nil
+                                        targetMessageId = nil
+                                        dayPage = "__loading__"
+                                        store.set("telegram.demo.peerId", chat.peerId)
+                                    }
                                 }
+                                .id("day-chat-" + chat.id)
                         }
                     }
                 }.frame(height: 30)
@@ -104,9 +107,11 @@ ScrollView {
                 for tz in [["label": "UTC-8", "sec": -28800], ["label": "UTC", "sec": 0], ["label": "UTC+4", "sec": 14400], ["label": "UTC+9", "sec": 32400]] key tz.label {
                     let on = tzOffset == tz.sec
                     Text(tz.label).font(.caption).padding(h: 8, v: 4).background(on ? .accent : .surface).color(on ? .accentText : .text).cornerRadius(8).onTap {
-                        tzOffset = tz.sec
-                        cursor = nil
-                        dayPage = "__loading__"
+                        if !on || cursor != nil {
+                            tzOffset = tz.sec
+                            cursor = nil
+                            dayPage = "__loading__"
+                        }
                     }.id("tz-" + tz.label)
                 }
             }
@@ -130,9 +135,11 @@ ScrollView {
                         .cornerRadius(8)
                         .fillWidth()
                         .onTap {
-                            selectedDay = dayNum
-                            cursor = nil
-                            dayPage = "__loading__"
+                            if !active || cursor != nil {
+                                selectedDay = dayNum
+                                cursor = nil
+                                dayPage = "__loading__"
+                            }
                         }
                         .id("day-\(dayNum)")
                 }

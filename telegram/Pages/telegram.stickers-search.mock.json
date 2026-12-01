@@ -1,0 +1,11 @@
+{
+  "width": 800,
+  "height": 900,
+  "libraries": {
+    "telegram.stickers.emojiCategories": {
+      "value": {"groups": [{"id": "fixture", "title": "Cat"}]}
+    },
+    "telegram.stickers.search": {"value": {"items": []}},
+    "telegram.search.gifs": {"value": {"items": []}}
+  }
+}

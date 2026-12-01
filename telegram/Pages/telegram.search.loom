@@ -89,9 +89,11 @@ ScrollView {
                 for f in ["all", "media", "photos", "videos", "links", "files", "voice", "music"] key f {
                     let active = filterKind == f
                     Text(f).font(.caption).padding(h: 10, v: 4).background(active ? .accent : .surface).color(active ? .accentText : .text).cornerRadius(10).onTap {
-                        filterKind = f
-                        searchCursor = nil
-                        filteredResults = "__loading__"
+                        if !active || searchCursor != nil {
+                            filterKind = f
+                            searchCursor = nil
+                            filteredResults = "__loading__"
+                        }
                     }.id("filter-" + f)
                 }
             }
@@ -99,9 +101,11 @@ ScrollView {
                 for s in ["everywhere", "channels", "groups", "private", "bots", "posts"] key s {
                     let active = scope == s
                     Text(s).font(.caption).padding(h: 9, v: 4).background(active ? color(.accent, opacity: 0.2) : .surface).color(active ? .accent : .secondary).cornerRadius(10).onTap {
-                        scope = s
-                        searchCursor = nil
-                        filteredResults = "__loading__"
+                        if !active || searchCursor != nil {
+                            scope = s
+                            searchCursor = nil
+                            filteredResults = "__loading__"
+                        }
                     }.id("scope-" + s)
                 }
             }
@@ -152,10 +156,12 @@ ScrollView {
                         for tag in slice(recentHashtags, 0, 50) key tag {
                             let active = hashtag == tag
                             Text(tag).font(.caption).padding(h: 9, v: 4).background(active ? .accent : .surface).color(active ? .accentText : .accent).cornerRadius(10).onTap {
-                                hashtag = tag
-                                hashtagCursor = nil
-                                hashtagResults = "__loading__"
-                            }
+                                if !active || hashtagCursor != nil {
+                                    hashtag = tag
+                                    hashtagCursor = nil
+                                    hashtagResults = "__loading__"
+                                }
+                            }.id("recent-hashtag-" + tag)
                         }
                     }
                 }

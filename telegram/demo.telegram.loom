@@ -107,12 +107,16 @@ ScrollView {
             PanelBox(heading: "Chats", note: selected == nil ? "Pick a chat" : "Chat selected") {
                 HStack(spacing: 8) {
                     Button("Main") {
-                        folder = "root"
-                        chats = "__loading__"
+                        if folder != "root" {
+                            folder = "root"
+                            chats = "__loading__"
+                        }
                     }.background(folder == "root" ? .accent : .surface).color(folder == "root" ? .accentText : .text).id("folder-main")
                     Button("Archive") {
-                        folder = "archive"
-                        chats = "__loading__"
+                        if folder != "archive" {
+                            folder = "archive"
+                            chats = "__loading__"
+                        }
                     }.background(folder == "archive" ? .accent : .surface).color(folder == "archive" ? .accentText : .text).id("folder-archive")
                     Spacer()
                     if selected != nil {

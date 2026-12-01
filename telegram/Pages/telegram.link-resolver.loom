@@ -72,8 +72,10 @@ ScrollView {
             Wrap(spacing: 6) {
                 for sample in ["https://t.me/telegram/123", "t.me/my_forum/10/456", "https://t.me/c/42/7"] key sample {
                     Text(sample).font(size: 11).monospaced().padding(h: 8, v: 4).background(linkInput == sample ? .accent : .surface).color(linkInput == sample ? .accentText : .accent).cornerRadius(8).onTap {
-                        linkInput = sample
-                        resolvedByLink = "__loading__"
+                        if linkInput != sample {
+                            linkInput = sample
+                            resolvedByLink = "__loading__"
+                        }
                     }.id("sample-" + sample)
                 }
             }

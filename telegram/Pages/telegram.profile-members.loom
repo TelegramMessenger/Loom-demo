@@ -123,9 +123,11 @@ ScrollView {
                     for role in ["recent", "admins", "contacts", "bots", "restricted", "banned"] key role {
                         let active = memberFilter == role
                         Text(role).font(.caption).padding(h: 9, v: 4).background(active ? .accent : .surface).color(active ? .accentText : .text).cornerRadius(10).onTap {
-                            memberFilter = role
-                            memberOffset = 0
-                            members = "__loading__"
+                            if !active || memberOffset != 0 {
+                                memberFilter = role
+                                memberOffset = 0
+                                members = "__loading__"
+                            }
                         }.id("role-" + role)
                     }
                 }

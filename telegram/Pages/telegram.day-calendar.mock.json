@@ -1,0 +1,16 @@
+{
+  "width": 800,
+  "height": 900,
+  "libraries": {
+    "telegram.chats.list": {
+      "value": {"items": [{"id": "fixture-chat", "peerId": "fixture-chat", "title": "Sample chat"}]}
+    },
+    "telegram.messages.forDay": {
+      "value": {
+        "items": [{"id": "fixture-message", "text": "Sample message"}],
+        "hasEarlier": true,
+        "nextCursor": "fixture-cursor"
+      }
+    }
+  }
+}

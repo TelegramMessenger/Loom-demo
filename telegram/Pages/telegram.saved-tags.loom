@@ -66,20 +66,24 @@ ScrollView {
             } else {
                 Wrap(spacing: 6) {
                     Text("All Saved").font(.caption).padding(h: 10, v: 5).background(activeTag == nil ? .accent : .surface).color(activeTag == nil ? .accentText : .text).cornerRadius(12).onTap {
-                        activeTag = nil
-                        cursor = nil
-                        messages = "__loading__"
-                        store.remove("telegram.demo.savedTag")
+                        if activeTag != nil || cursor != nil {
+                            activeTag = nil
+                            cursor = nil
+                            messages = "__loading__"
+                            store.remove("telegram.demo.savedTag")
+                        }
                     }.id("tag-all")
                     for t, i in slice(tags, 0, 50) key i {
                         let key = t.reaction.kind == "stars" ? "stars" : (t.reaction.kind == "custom" ? "custom:\(t.reaction.value ?? "")" : (t.reaction.value ?? "⭐"))
                         let label = (t.reaction.value ?? "★") + (t.title != nil && t.title != "" ? " " + t.title : "") + " (\(t.count ?? 0))"
                         let on = activeTag == key
                         Text(label).font(.caption).padding(h: 10, v: 5).background(on ? .accent : .surface).color(on ? .accentText : .text).cornerRadius(12).onTap {
-                            activeTag = key
-                            cursor = nil
-                            messages = "__loading__"
-                            store.set("telegram.demo.savedTag", key)
+                            if !on || cursor != nil {
+                                activeTag = key
+                                cursor = nil
+                                messages = "__loading__"
+                                store.set("telegram.demo.savedTag", key)
+                            }
                         }.id("tag-\(i)")
                     }
                 }

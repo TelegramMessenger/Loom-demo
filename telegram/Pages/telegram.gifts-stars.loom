@@ -89,16 +89,20 @@ ScrollView {
                 Wrap(spacing: 6) {
                     for f in ["all", "unique", "limited", "unlimited", "displayed", "hidden"] key f {
                         Text(f).font(.caption).padding(h: 9, v: 4).background(giftFilter == f ? .accent : .surface).color(giftFilter == f ? .accentText : .text).cornerRadius(10).onTap {
-                            giftFilter = f
-                            peerGifts = "__loading__"
+                            if giftFilter != f {
+                                giftFilter = f
+                                peerGifts = "__loading__"
+                            }
                         }.id("gift-filter-" + f)
                     }
                     Spacer()
                     for s in ["date", "value"] key s {
                         Text("sort: \(s)").font(.caption).padding(h: 8, v: 4).background(giftSort == s ? color(.accent, opacity: 0.2) : .surface).color(giftSort == s ? .accent : .secondary).cornerRadius(8).onTap {
-                            giftSort = s
-                            peerGifts = "__loading__"
-                        }
+                            if giftSort != s {
+                                giftSort = s
+                                peerGifts = "__loading__"
+                            }
+                        }.id("gift-sort-" + s)
                     }
                 }
                 if peerGifts == "__loading__" || peerGifts.isLoading == true {

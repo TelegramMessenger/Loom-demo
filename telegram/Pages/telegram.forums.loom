@@ -91,9 +91,11 @@ ScrollView {
                             }
                             .padding(8).background(active ? .accent : .surface).cornerRadius(8).fillWidth()
                             .onTap {
-                                threadId = tid
-                                threadCursor = nil
-                                threadMessages = "__loading__"
+                                if !active || threadCursor != nil {
+                                    threadId = tid
+                                    threadCursor = nil
+                                    threadMessages = "__loading__"
+                                }
                             }
                             .id("topic-" + tid)
                         }

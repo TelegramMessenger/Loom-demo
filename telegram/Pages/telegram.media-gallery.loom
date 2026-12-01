@@ -77,12 +77,15 @@ ScrollView {
                                 .color(active ? .accentText : .text)
                                 .cornerRadius(12)
                                 .onTap {
-                                    selected = chat.peerId
-                                    mediaCursor = nil
-                                    albumMessageId = nil
-                                    mediaPage = "__loading__"
-                                    store.set("telegram.demo.peerId", chat.peerId)
+                                    if !active || mediaCursor != nil {
+                                        selected = chat.peerId
+                                        mediaCursor = nil
+                                        albumMessageId = nil
+                                        mediaPage = "__loading__"
+                                        store.set("telegram.demo.peerId", chat.peerId)
+                                    }
                                 }
+                                .id("demo-chat-" + chat.id)
                         }
                     }
                 }.frame(height: 30)
@@ -97,9 +100,11 @@ ScrollView {
                         .color(active ? .accentText : .text)
                         .cornerRadius(10)
                         .onTap {
-                            mediaFilter = cat
-                            mediaCursor = nil
-                            mediaPage = "__loading__"
+                            if !active || mediaCursor != nil {
+                                mediaFilter = cat
+                                mediaCursor = nil
+                                mediaPage = "__loading__"
+                            }
                         }
                         .id("media-cat-" + cat)
                 }
