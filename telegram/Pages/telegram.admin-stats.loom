@@ -135,24 +135,30 @@ ScrollView {
                         KpiTile(label: "Reactions / Post", pair: channelStats.reactionsPerPost)
                     }
                     let posts = channelStats.postInteractions ?? []
-                    if count(posts) > 0 {
-                        let views = map(posts, p => p.views ?? 0)
-                        let peak = maxVal(views)
+                    let notifOn = channelStats.enabledNotificationsValue
+                    let notifTotal = channelStats.enabledNotificationsTotal
+                    let hasNotifications = notifOn != nil && notifTotal != nil && notifTotal > 0 && notifOn >= 0 && notifOn <= notifTotal
+                    if count(posts) > 0 || hasNotifications {
                         HStack(spacing: 16, alignment: .bottom) {
-                            VStack(spacing: 4, alignment: .leading) {
-                                Text("Post Views Trend").font(.caption).color(.secondary)
-                                Path(lineChartPath(views, 190, 72, peak))
-                                    .frame(width: 190, height: 72)
-                                    .border(.accent, 2).lineCap("round").lineJoin("round")
-                                    .id("stats-channel-line")
-                            }.padding(8).background(.surface).cornerRadius(10)
-                            let notifOn = round(channelStats.enabledNotificationsValue ?? 0)
-                            let notifOff = max(0, round((channelStats.enabledNotificationsTotal ?? 0) - notifOn))
-                            if notifOn + notifOff > 0 {
-                                PieChart(
-                                    [["id": "notified", "count": notifOn, "color": "#3d9df5"], ["id": "muted", "count": max(1, notifOff), "color": "#8e8e93"]],
-                                    text: "\(round(notifOn * 100 / max(1, notifOn + notifOff)))% bell"
-                                ).borderColor(.background).lineWidth(1).color(.text).tint("#ffffff").frame(width: 150, height: 130).onChange { pickedSlice = newValue }.id("stats-notif-pie")
+                            if count(posts) > 0 {
+                                let views = map(posts, p => p.views ?? 0)
+                                let peak = maxVal(views)
+                                VStack(spacing: 4, alignment: .leading) {
+                                    Text("Post Views Trend").font(.caption).color(.secondary)
+                                    Path(lineChartPath(views, 190, 72, peak))
+                                        .frame(width: 190, height: 72)
+                                        .border(.accent, 2).lineCap("round").lineJoin("round")
+                                        .id("stats-channel-line")
+                                }.padding(8).background(.surface).cornerRadius(10)
+                            }
+                            if hasNotifications {
+                                let ratio = notifOn / notifTotal
+                                let notifiedWeight = round(ratio * 10000)
+                                let slices = [
+                                    ["id": "notified", "count": notifiedWeight, "color": "#3d9df5"],
+                                    ["id": "muted", "count": 10000 - notifiedWeight, "color": "#8e8e93"]
+                                ]
+                                PieChart(filter(slices, slice => slice.count > 0), text: "\(round(ratio * 100))% bell").borderColor(.background).lineWidth(1).color(.text).tint("#ffffff").frame(width: 150, height: 130).onChange { pickedSlice = newValue }.id("stats-notif-pie")
                             }
                         }
                     }

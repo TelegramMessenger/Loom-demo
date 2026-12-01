@@ -1,0 +1,32 @@
+test "notification coverage renders independently of post interactions" {
+    scenario("notifications-without-posts")
+    expect(element("stats-notif-pie").text == "75% bell")
+    expect(!element("stats-channel-line").exists)
+}
+
+test "all notified shows 100 percent alongside the post trend" {
+    scenario("everyone-notified")
+    expect(element("stats-notif-pie").text == "100% bell")
+    expect(element("stats-channel-line").exists)
+}
+
+test "zero enabled notifications is a valid result" {
+    scenario("all-muted")
+    expect(element("stats-notif-pie").text == "0% bell")
+}
+
+test "fractional data is used as a ratio before rounding" {
+    scenario("fractional-part")
+    expect(element("stats-notif-pie").text == "25% bell")
+}
+
+test "missing enabled count hides the pie without hiding the post trend" {
+    scenario("missing-part")
+    expect(!element("stats-notif-pie").exists)
+    expect(element("stats-channel-line").exists)
+}
+
+test "zero denominator hides notification coverage" {
+    scenario("zero-total")
+    expect(!element("stats-notif-pie").exists)
+}
