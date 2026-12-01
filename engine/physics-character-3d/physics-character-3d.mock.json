@@ -1,0 +1,7 @@
+{
+  "libraries": {
+    "g3d.walk": {},
+    "g3d.jump": {},
+    "g3d.reset": {}
+  }
+}

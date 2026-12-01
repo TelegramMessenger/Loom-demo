@@ -1,0 +1,50 @@
+test "releasing a previous direction keeps the newer direction active" {
+    handle("key", args: ["w", true])
+    handle("key", args: ["s", true])
+    handle("key", args: ["w", false])
+    expectCall("g3d.walk", args: ["hero", 0, 3.5], count: 2)
+    handle("key", args: ["s", false])
+    expectCall("g3d.walk", args: ["hero", 0, 0])
+}
+
+test "releasing the active direction resumes the direction still held" {
+    handle("key", args: ["left", true])
+    handle("key", args: ["d", true])
+    handle("key", args: ["d", false])
+    expectCall("g3d.walk", args: ["hero", -3.5, 0], count: 2)
+}
+
+test "releasing an alias leaves the other key held" {
+    handle("key", args: ["up", true])
+    handle("key", args: ["w", true])
+    handle("key", args: ["up", false])
+    expectCall("g3d.walk", args: ["hero", 0, -3.5], count: 3)
+}
+
+test "jump and unrelated keys do not overwrite movement" {
+    handle("key", args: ["w", true])
+    handle("key", args: ["d", true])
+    handle("key", args: ["w", true])
+    handle("key", args: ["space", true])
+    handle("key", args: ["space", false])
+    handle("key", args: ["r", true])
+    expectCall("g3d.jump", args: ["hero"])
+    expectCall("g3d.walk", args: ["hero", 3.5, -3.5])
+    expectCall("g3d.walk", count: 2)
+}
+
+test "stop clears the held directions" {
+    handle("key", args: ["right", true])
+    tap("character.stop")
+    expectCall("g3d.walk", args: ["hero", 0, 0])
+    handle("key", args: ["w", true])
+    expectCall("g3d.walk", args: ["hero", 0, -3.5])
+}
+
+test "reset clears the held directions" {
+    handle("key", args: ["right", true])
+    tap("character.reset")
+    expectCall("g3d.reset")
+    handle("key", args: ["w", true])
+    expectCall("g3d.walk", args: ["hero", 0, -3.5])
+}

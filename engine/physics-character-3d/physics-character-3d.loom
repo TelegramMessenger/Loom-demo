@@ -1,27 +1,31 @@
 import g3d
-state vx = 0
-state vz = 0
+state pressed = []
 state grounded = true
 
+let xKeys = ["left", "a", "right", "d"]
+let zKeys = ["up", "w", "down", "s"]
+
 on key(code, down) {
-    let s = down ? 3.5 : 0
-    if code == "left" || code == "a" { vx = -s }
-    if code == "right" || code == "d" { vx = s }
-    if code == "up" || code == "w" { vz = -s }
-    if code == "down" || code == "s" { vz = s }
     if code == "space" && down { g3d.jump("hero") }
-    g3d.walk("hero", vx, vz)
+    if (contains(xKeys, code) || contains(zKeys, code)) && contains(pressed, code) != down {
+        pressed = down ? pressed + [code] : filter(pressed, key => key != code)
+        let xKey = last(filter(pressed, key => contains(xKeys, key)))
+        let zKey = last(filter(pressed, key => contains(zKeys, key)))
+        let x = xKey == nil ? 0 : (xKey == "left" || xKey == "a" ? -3.5 : 3.5)
+        let z = zKey == nil ? 0 : (zKey == "up" || zKey == "w" ? -3.5 : 3.5)
+        g3d.walk("hero", x, z)
+    }
 }
 on tick(dt) { grounded = g3d.grounded("hero") ?? false }
 
 VStack(spacing: 10, alignment: .leading) {
     Text("3D character controller").font(.title)
-    Text("Click the scene, walk with the arrows or WASD, jump with Space. \(grounded ? "On the ground" : "In the air")").font(.caption).color(.secondary)
+    Text("Click the scene. Arrows or WASD walk, Space jumps. The last direction held on each axis takes priority. \(grounded ? "On the ground" : "In the air")").font(.caption).color(.secondary)
     HStack(spacing: 8) {
         Button("Walk right") { g3d.walk("hero", 3, 0) }
-        Button("Stop") { g3d.walk("hero", 0, 0) }
+        Button("Stop") { pressed = []; g3d.walk("hero", 0, 0) }.id("character.stop")
         Button("Jump") { g3d.jump("hero") }
-        Button("Reset") { g3d.reset() }
+        Button("Reset") { pressed = []; g3d.reset() }.id("character.reset")
     }
     Scene3D(camera: .follow("hero", offset: [0, 6, 9], smoothing: 0.2), background: "#182234") {
         Light(.ambient, intensity: 0.5)
