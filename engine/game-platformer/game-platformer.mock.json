@@ -1,0 +1,19 @@
+{
+  "libraries": {
+    "p2d.body": {"value": {"x": 90, "y": 350, "vx": 0, "vy": 120}},
+    "p2d.raycast": {
+      "sequence": [
+        {"value": null},
+        {"value": null},
+        {"value": {"id": "g0"}},
+        {"value": {"id": "g0"}}
+      ]
+    },
+    "p2d.velocity": {}
+  },
+  "scenarios": {
+    "airborne": {
+      "libraries": {"p2d.raycast": {"value": null}}
+    }
+  }
+}

@@ -1,0 +1,37 @@
+test "click jump keeps its direction in the air and stops on landing" {
+    set(grounded: true)
+    handle("tap", args: [160, 250])
+    expectCall("p2d.velocity", args: ["hero", 230, -760])
+
+    handle("tick", args: [0.016])
+    expectCall("p2d.velocity", args: ["hero", 230, 120])
+    expectCall("p2d.velocity", args: ["hero", 0, 120], count: 0)
+
+    handle("tick", args: [0.016])
+    expect(grounded)
+    expectCall("p2d.velocity", args: ["hero", 0, 120])
+}
+
+test "direction keys take over from a click jump" {
+    scenario("airborne")
+    set(grounded: true)
+    handle("tap", args: [160, 250])
+    handle("key", args: ["left", true])
+    handle("tick", args: [0.016])
+    expectCall("p2d.velocity", args: ["hero", -230, 120])
+    handle("key", args: ["left", false])
+    handle("tick", args: [0.016])
+    expectCall("p2d.velocity", args: ["hero", 0, 120])
+}
+
+test "dragging takes over from a click jump and releasing stops the drift" {
+    scenario("airborne")
+    set(grounded: true)
+    handle("tap", args: [160, 250])
+    handle("drag", args: ["hero", 0, 250])
+    handle("tick", args: [0.016])
+    expectCall("p2d.velocity", args: ["hero", -230, 120])
+    handle("drop", args: ["hero", 0, 250, 0, 0])
+    handle("tick", args: [0.016])
+    expectCall("p2d.velocity", args: ["hero", 0, 120])
+}
