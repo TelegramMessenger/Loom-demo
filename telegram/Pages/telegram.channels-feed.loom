@@ -115,9 +115,11 @@ ScrollView {
                 Wrap(spacing: 6) {
                     for cat in slice(interests.items ?? [], 0, 50) key cat.id {
                         Text("\(cat.emoji ?? "•") \(cat.title ?? cat.id)").font(.caption).padding(h: 9, v: 4).background(.surface).cornerRadius(10).onTap {
-                            feedQuery = cat.title ?? feedQuery
-                            feedResults = "__loading__"
-                        }
+                            if cat.title != nil && cat.title != feedQuery {
+                                feedQuery = cat.title
+                                feedResults = "__loading__"
+                            }
+                        }.id("feed-category-" + str(cat.id))
                     }
                 }
             }
