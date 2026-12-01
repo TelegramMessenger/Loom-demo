@@ -13,6 +13,7 @@ state barVisible = ["y0", "y1", "y2"]
 state pctRange = [0.0, 1.0]
 state pctVisible = ["y0", "y1", "y2", "y3"]
 state stepRange = [0.0, 1.0]
+state stepOverviewRange = [0.0, 1.0]
 state stepVisible = ["y0", "y1"]
 state stepZoomed = false
 state stepZoomDay = 1704067200
@@ -130,12 +131,20 @@ ScrollView {
             ChartLegend(series: langSeries, visible: $pctVisible, style: styleMode)
         }
 
-        Demo(title: "Step Chart with Async Detail Zoom", note: "Click a day to drill into hourly detail via .onZoom, then click Zoom Out") {
+        Demo(title: "Step Chart with Async Detail Zoom", note: "Click a day to drill into hourly detail via .onZoom. Zoom Out restores the daily range.") {
             let activeX = stepZoomed ? map(hourOffsets, o => stepZoomDay + o) : days
             let activeSeries = stepZoomed ? stepHourSeries : dualSeries
             Chart(type: .step, series: activeSeries, x: activeX, range: $stepRange, visible: $stepVisible, dualAxis: true, xFormat: stepZoomed ? .hour : .day, zoomable: !stepZoomed, zoomed: stepZoomed, style: styleMode)
-                .onZoom { stepZoomDay = x; stepZoomed = true; stepRange = [0.0, 1.0] }
-                .onZoomOut { stepZoomed = false; stepRange = [0.0, 1.0] }
+                .onZoom {
+                    stepOverviewRange = stepRange
+                    stepZoomDay = x
+                    stepZoomed = true
+                    stepRange = [0.0, 1.0]
+                }
+                .onZoomOut {
+                    stepZoomed = false
+                    stepRange = stepOverviewRange
+                }
                 .id("demo.step")
             if !stepZoomed {
                 ChartPreview(type: .step, series: dualSeries, x: days, range: $stepRange, visible: $stepVisible, dualAxis: true, style: styleMode)
