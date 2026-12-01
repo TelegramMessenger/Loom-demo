@@ -1,0 +1,26 @@
+{
+  "width": 900,
+  "height": 900,
+  "libraries": {
+    "telegram.chats.threads": {
+      "value": {"items": [{"threadId": 99, "data": {"title": "First topic"}}, {"threadId": 100, "data": {"title": "Second topic"}}]},
+      "publish": [
+        {"delayMs": 25, "value": {"isLoading": true, "items": []}},
+        {"delayMs": 50, "value": {"items": [{"threadId": 99, "data": {"title": "First topic", "unreadCount": 1}}, {"threadId": 100, "data": {"title": "Second topic"}}]}},
+        {"delayMs": 100, "value": {"items": [{"threadId": 99, "data": {"title": "First topic", "unreadCount": 1}}]}},
+        {"delayMs": 150, "value": {"items": []}},
+        {"delayMs": 200, "value": {"items": [{"threadId": 101, "data": {"title": "New topic"}}]}}
+      ]
+    },
+    "telegram.messages.thread": {
+      "value": {"items": [{"id": "fixture-reply", "text": "Sample reply"}], "hasEarlier": true, "nextCursor": "fixture-reply-cursor"}
+    }
+  },
+  "scenarios": {
+    "forum-change": {
+      "libraries": {
+        "store.watch": {"value": null, "publish": [{"delayMs": 20, "value": "fixture-forum"}]}
+      }
+    }
+  }
+}

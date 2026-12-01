@@ -19,14 +19,26 @@ state suggestions = "__loading__" from telegram.chats.suggestions(peerId: select
 state nextOwner = "__loading__" from telegram.chats.nextOwner(peerId: selected)
 state boostStatus = "__loading__" from telegram.chats.boostStatus(peerId: selected)
 
+func hasTopic(items, id) = any(items ?? [], topic => topic.threadId != nil && str(topic.threadId) == id)
+
 on change(name) {
-    if name == "savedPeer" && savedPeer != nil {
+    if name == "savedPeer" && savedPeer != nil && savedPeer != selected {
         selected = savedPeer
+        threadCursor = nil
+        threads = "__loading__"
+        threadInfo = "__loading__"
+        threadMessages = "__loading__"
     }
-    if name == "threads" && threads != "__loading__" && threads != nil && count(threads.items ?? []) > 0 {
-        let firstThread = threads.items[0].threadId
-        if firstThread != nil {
-            threadId = str(firstThread)
+    if name == "threads" && threads != "__loading__" && threads != nil && threads.isLoading != true && !hasTopic(threads.items, threadId) {
+        let firstTopic = first(threads.items ?? [], topic => topic.threadId != nil)
+        if firstTopic != nil {
+            threadId = str(firstTopic.threadId)
+            threadInfo = "__loading__"
+            threadMessages = "__loading__"
+        }
+        if threadCursor != nil {
+            threadCursor = nil
+            threadMessages = "__loading__"
         }
     }
 }
@@ -103,15 +115,18 @@ ScrollView {
             Text("Topic search hits: \(searchedTopics != "__loading__" && searchedTopics != nil ? count(searchedTopics) : 0)").font(.caption).color(.secondary)
         }
 
-        PanelBox(heading: "Thread Messages", note: threadInfo != "__loading__" && threadInfo != nil ? (threadInfo.title ?? "Thread #\(threadId)") : "Thread #\(threadId)") {
-            if threadInfo != "__loading__" && threadInfo != nil {
+        let hasSelectedTopic = hasTopic(threads.items, threadId)
+        PanelBox(heading: "Thread Messages", note: hasSelectedTopic ? (threadInfo.title ?? "Thread #\(threadId)") : "") {
+            if hasSelectedTopic && threadInfo != "__loading__" && threadInfo != nil {
                 HStack(spacing: 12) {
                     Text("Unread: \(threadInfo.unreadCount ?? 0)").font(.caption).color(.secondary)
                     Text("Closed: \(threadInfo.isClosed == true ? "yes" : "no")").font(.caption).color(.secondary)
                     Text("Hidden: \(threadInfo.isHidden == true ? "yes" : "no")").font(.caption).color(.secondary)
                 }
             }
-            if threadMessages == "__loading__" {
+            if !hasSelectedTopic {
+                StateBanner(kind: "empty", message: "Select a forum topic to browse replies.")
+            } else if threadMessages == "__loading__" {
                 StateBanner(kind: "loading", message: "Loading thread messages…")
             } else if threadMessages == nil {
                 StateBanner(kind: "error", message: "Thread messages unavailable.")
