@@ -20,3 +20,23 @@ test "archive swaps the chat list" {
     expect(element("peer:1:57").exists)
     expect(!element("peer:2:42").exists)
 }
+test "clearing a chat forgets its saved message" {
+    tap(state("chats").items[0].id)
+    expect(state("focusedMessageId") != nil)
+    expectCall("store.set", args: ["telegram.demo.messageId", state("focusedMessageId")])
+    expectCall("store.remove", args: ["telegram.demo.messageId"])
+    tap("clear-chat")
+    advance(30)
+    expect(state("selected") == nil && state("focusedMessageId") == nil)
+    expectCall("store.remove", args: ["telegram.demo.peerId"])
+    expectCall("store.remove", args: ["telegram.demo.messageId"], count: 2)
+}
+test "selecting an empty chat forgets the previous message" {
+    tap(state("chats").items[0].id)
+    expect(state("focusedMessageId") != nil)
+    tap("folder-archive")
+    tap(state("chats").items[0].id)
+    expect(state("selected") == state("chats").items[0].peerId)
+    expect(state("focusedMessageId") == nil && state("aroundAnchorId") == nil && count(state("loadIds")) == 0)
+    expectCall("store.remove", args: ["telegram.demo.messageId"], count: 2)
+}

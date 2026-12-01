@@ -35,7 +35,8 @@
     "telegram.chats.peerUnread": {
       "sequence": [
         {"value": null},
-        {"value": {"peerId": "peer:2:42", "unreadCount": 2, "unreadMentions": 1, "unreadReactions": 3, "unreadPollVotes": 0}}
+        {"value": {"peerId": "peer:2:42", "unreadCount": 2, "unreadMentions": 1, "unreadReactions": 3, "unreadPollVotes": 0}},
+        {"value": null}
       ]
     },
     "telegram.chats.lastMessages": {
@@ -54,31 +55,36 @@
               ]
             }
           ]
-        }
+        },
+        {"value": null}
       ]
     },
     "telegram.messages.top": {
       "sequence": [
         {"value": null},
-        {"value": {"id": "message:2:42:0:7", "text": "Ready for review"}}
+        {"value": {"id": "message:2:42:0:7", "text": "Ready for review"}},
+        {"value": null}
       ]
     },
     "telegram.messages.watch": {
       "sequence": [
         {"value": null},
-        {"value": {"id": "message:2:42:0:7", "text": "Ready for review"}}
+        {"value": {"id": "message:2:42:0:7", "text": "Ready for review"}},
+        {"value": null}
       ]
     },
     "telegram.messages.get": {
       "sequence": [
         {"value": null},
-        {"value": {"id": "message:2:42:0:7", "text": "Ready for review"}}
+        {"value": {"id": "message:2:42:0:7", "text": "Ready for review"}},
+        {"value": null}
       ]
     },
     "telegram.messages.load": {
       "sequence": [
         {"value": null},
-        {"value": {"status": "ready", "messages": [{"id": "message:2:42:0:7", "text": "Ready for review"}]}}
+        {"value": {"status": "ready", "messages": [{"id": "message:2:42:0:7", "text": "Ready for review"}]}},
+        {"value": null}
       ]
     },
     "telegram.messages.around": {
@@ -94,7 +100,8 @@
             "hasEarlier": true,
             "hasLater": false
           }
-        }
+        },
+        {"value": null}
       ]
     }
   }
