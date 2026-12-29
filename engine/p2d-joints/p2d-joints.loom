@@ -25,7 +25,7 @@ VStack(spacing: 12, alignment: .leading) {
         Slider(value: $lift, min: -120, max: 120).frame(width: 160).onChange { p2d.motor("lift", newValue) }.id("joints.lift")
         Button("◀ Rover") { p2d.motor("rover", -540) }.id("joints.roverBack")
         Button("Rover ▶") { p2d.motor("rover", 540) }.id("joints.roverFwd")
-        Button("Reset") { p2d.reset() }.id("joints.reset")
+        Button("Reset") { lift = 60.0; p2d.reset() }.id("joints.reset")
     }
     Physics(gravity: [0, 1200]) {
         Rect().fill("#55607a").frame(width: 600, height: 16).offset(x: 0, y: 404).body(.static, friction: 0.9)

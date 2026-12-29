@@ -102,7 +102,7 @@ VStack(spacing: 10, alignment: .leading) {
         Rect().frame(width: 400, height: 10).offset(x: 0, y: -80).body(.static, sensor: true).id("edge.top")
         Rect().frame(width: 400, height: 10).offset(x: 0, y: 480).body(.static, sensor: true).id("edge.bottom")
         for r in rocks key r.id {
-            Circle().fill(hsl(r.hue, 45, 52)).stroke(hsl(r.hue, 50, 70), width: 2).frame(width: r.s, height: r.s).offset(x: r.x, y: -40).body(.dynamic, shape: .circle, restitution: 0.5, gravityScale: 0, velocity: [r.vx, r.vy], spin: 120).id(r.id)
+            Circle().fill(hsl(r.hue, 45, 52)).border(hsl(r.hue, 50, 70), width: 2).frame(width: r.s, height: r.s).offset(x: r.x, y: -40).body(.dynamic, shape: .circle, restitution: 0.5, gravityScale: 0, velocity: [r.vx, r.vy], spin: 120).id(r.id)
         }
         for b in shots key b.id {
             Rect().fill("#7df9ff").frame(width: 4, height: 14).cornerRadius(2).offset(x: b.x, y: b.y).body(.dynamic, shape: .box, density: 0.2, bullet: true, fixedRotation: true, gravityScale: 0, velocity: [0, -760]).id(b.id)

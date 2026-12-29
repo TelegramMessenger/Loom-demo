@@ -46,7 +46,7 @@ VStack(spacing: 12, alignment: .leading) {
         let len = sqrt(lx * lx + ly * ly)
         Rect().fill("#ff3b30", opacity: 0.8).frame(width: max(1, len), height: 2).offset(x: 24 + lx / 2 - max(1, len) / 2, y: 199 + ly / 2).rotation(atan2(ly, lx) * 57.2958)
         if hit != nil {
-            Circle().fill("#ffffff").stroke("#ff3b30", width: 2).frame(width: 10, height: 10).offset(x: hit.x - 5, y: hit.y - 5)
+            Circle().fill("#ffffff").border("#ff3b30", width: 2).frame(width: 10, height: 10).offset(x: hit.x - 5, y: hit.y - 5)
             Rect().fill("#ff9f0a").frame(width: 24, height: 2).offset(x: hit.x + hit.nx * 12 - 12, y: hit.y + hit.ny * 12 - 1).rotation(atan2(hit.ny, hit.nx) * 57.2958)
         }
     }.frame(width: 600, height: 400).background(.surface).cornerRadius(14).clip().id("pick.physics")
