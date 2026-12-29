@@ -11,7 +11,7 @@ Demo documents for the [Loom](https://github.com/macosswift/Loom) UI engine. The
 | `engine/resources/` | Shared assets (the Message Finder mask and module) |
 | `telegram/` | Demos of the Telegram reading API (`demo.telegram.loom`, `Pages/`, mocks and tests); they need a host that provides the Telegram libraries |
 
-Sections: Basics (13), Developer tools (16), Games (7), Game core (8), Loom2D (9), Native + 2D (3), Loom3D (13), Native + 3D (4), Audio (5). Telegram API: 24 pages.
+Sections: Basics (13), Developer tools (16), Games (7), Game core (8), Loom2D (9), Native + 2D (3), Loom3D (14), Native + 3D (4), Audio (6). Telegram API: 24 pages.
 
 ## Running a demo
 

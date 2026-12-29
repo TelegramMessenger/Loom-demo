@@ -410,6 +410,13 @@
       "title": "Loom3D"
     },
     {
+      "id": "ascii-farm",
+      "path": "engine/ascii-farm/ascii-farm.loom",
+      "section": "Loom3D",
+      "summary": "A Japanese farm diorama rendered live as SF Mono glyphs: Scene3D .ascii with edges, wind, water shimmer, lantern glow and a day-to-night cycle",
+      "title": "ASCII farm"
+    },
+    {
       "id": "g3d-lighting",
       "path": "engine/g3d-lighting/g3d-lighting.loom",
       "section": "Loom3D",
@@ -555,6 +562,13 @@
       "section": "Audio",
       "summary": "Sounds and music pause where they are with the game loop and when the view is hidden. Click first; Space jumps, P pauses",
       "title": "Pause with the game"
+    },
+    {
+      "id": "haptics",
+      "path": "engine/haptics/haptics.loom",
+      "section": "Audio",
+      "summary": "Force Touch trackpad taps and patterns from clicks: generic, alignment, levelChange. Rest a finger on the trackpad to feel them",
+      "title": "Haptic feedback"
     }
   ]
 }
